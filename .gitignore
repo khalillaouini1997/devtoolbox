@@ -8,6 +8,9 @@ build/
 *.egg-info/
 .venv/
 gh_login.log
+gh_refresh*.log
+ci_failed.log
+push_debug.log
 web_smoke.log
 smoke_eval.log
 gui_smoke.png

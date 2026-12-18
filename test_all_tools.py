@@ -76,11 +76,16 @@ for tool in TOOLS:
     elif tool.kind == "clock":
         from zoneinfo import ZoneInfo
         from datetime import datetime
-        try:
-            times = [datetime.now(ZoneInfo(z)).strftime("%H:%M") for z in T.ZONE_NAMES]
-            record(tool.id, "PASS", f"{len(times)} zones")
-        except Exception as e:
-            record(tool.id, "CRASH", str(e)[:120])
+        failed = []
+        for z in T.ZONE_NAMES:
+            try:
+                datetime.now(ZoneInfo(z))
+            except Exception as e:
+                failed.append(f"{z}: {e}")
+        if failed:
+            record(tool.id, "ERROR", "; ".join(failed)[:160])
+        else:
+            record(tool.id, "PASS", f"{len(T.ZONE_NAMES)} zones")
     elif tool.kind == "qrgen":
         with tempfile.TemporaryDirectory() as td:
             png = str(Path(td) / "q.png")
