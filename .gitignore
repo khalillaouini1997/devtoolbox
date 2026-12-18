@@ -1,0 +1,14 @@
+# Python dependencies are installed from requirements.txt
+# (wheels are platform-specific, so vendor/ is never committed)
+/vendor/
+__pycache__/
+*.py[cod]
+dist/
+build/
+*.egg-info/
+.venv/
+gh_login.log
+web_smoke.log
+smoke_eval.log
+gui_smoke.png
+.DS_Store

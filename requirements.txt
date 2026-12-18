@@ -1,0 +1,13 @@
+# DevToolbox direct dependencies (pinned; vendor/ was built from these).
+# Re-vendor with: pip install --target vendor -r requirements.txt
+PyYAML==6.0.5
+jsonschema==4.26.0
+fastjsonschema==2.22.3
+xmlschema==4.3.2
+cryptography==51.0.1
+Pillow==13.0.0
+markdown==3.11.4
+segno==1.6.6
+zxing-cpp==3.2.2
+lxml==6.2.1
+pywebview==6.2.1

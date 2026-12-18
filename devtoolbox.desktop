@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=DevToolbox
+GenericName=Developer Toolbox
+Comment=Convert, format, validate, encode and inspect data offline
+Exec=/home/khalil/devtoolbox/run_web.sh
+Icon=utilities-terminal
+Terminal=false
+Categories=Development;Utility;
+Keywords=base64;jwt;formatter;json;yaml;xml;csv;toml;converter;validator;hash;regex;diff;uuid;qr;timestamp;
