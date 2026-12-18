@@ -236,6 +236,14 @@ _formatter("toon-format", "TOON Formatter", "Normalise TOON layout.",
 _formatter("sql-format", "SQL Formatter", "Format SQL statements.",
             lambda t, o: engine.format_sql(t, o.get("uppercase", True)), SAMPLES["sql"],
             [opt("uppercase", "Uppercase keywords", "bool", True)])
+_formatter("html-format", "HTML Formatter", "Pretty-print HTML.",
+            lambda t, o: engine.format_html(t, o.get("indent", "2")), SAMPLES["html"], [INDENT_OPT])
+_formatter("css-format", "CSS Formatter", "Format CSS.",
+            lambda t, o: engine.format_css(t),
+            "body { color: #333; font-family: sans-serif; }\n.btn { background: #007bff; }")
+_formatter("js-format", "JavaScript Formatter", "Format JavaScript.",
+            lambda t, o: engine.format_js(t),
+            'function greet(name) { console.log("Hello, " + name); }\ngreet("World");')
 
 _add(Tool("json-minify", "JSON Minifier", "Minifiers", description="Minify JSON.",
           func=lambda t, o: engine.minify_json(t), sample=SAMPLES["json"]))
@@ -355,7 +363,7 @@ def _encrypt(text, o):
     algo = o.get("algorithm", "aes")
     action = o.get("action", "encrypt")
     salt = os.urandom(16)
-    kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=200_000)
+    kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=600_000)
     key = kdf.derive(password.encode())
     raw = text.encode("utf-8")
     if action == "encrypt":
@@ -392,7 +400,7 @@ def _encrypt(text, o):
     except Exception as e:
         raise ToolError(f"Invalid encrypted input (Base64 expected): {e}")
     use_salt, rest = blob[:16], blob[16:]
-    kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=use_salt, iterations=200_000)
+    kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=use_salt, iterations=600_000)
     key = kdf.derive(password.encode())
     try:
         if algo == "aes":
@@ -829,21 +837,34 @@ def _cron_field(spec, lo, hi, names=None):
         if not part:
             continue
         step = 1
+        had_step = False
         if "/" in part:
             part, step_s = part.split("/", 1)
-            step = int(step_s)
+            had_step = True
+            try:
+                step = int(step_s)
+            except ValueError:
+                raise ToolError(f"Invalid cron step: {step_s!r}")
+            if step < 1:
+                raise ToolError(f"Invalid cron step: {step_s!r} (must be >= 1)")
         def val(x):
             x = x.strip().lower()
             if names and x[:3] in names:
                 return names[x[:3]]
-            return int(x)
+            try:
+                return int(x)
+            except ValueError:
+                raise ToolError(f"Invalid cron value: {x!r}")
         if part == "*":
             start, end = lo, hi
         elif "-" in part:
             a, b = part.split("-", 1)
             start, end = val(a), val(b)
         else:
-            start = end = val(part)
+            start = val(part)
+            end = hi if had_step else start
+        if not (lo <= start <= hi and lo <= end <= hi) or start > end:
+            raise ToolError(f"Cron value out of range ({lo}-{hi}): {part!r}")
         for v in range(start, end + 1, step):
             out.add(v)
     return out
@@ -1177,13 +1198,18 @@ _add(Tool("qr-reader", "QR Code Reader", "QR Code", kind="qrread",
 def rest_send(method, url, headers, body):
     req = urllib.request.Request(url, data=(body.encode("utf-8") if body else None),
                                  headers=headers, method=method.upper())
+    cap = 10 * 1024 * 1024
+
+    def _capped(raw):
+        text = raw[:cap].decode("utf-8", "replace")
+        return text + "\n…[truncated at 10 MB]" if len(raw) > cap else text
+
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
-            data = resp.read().decode("utf-8", "replace")
-            return resp.status, resp.reason, dict(resp.headers.items()), data
+            return resp.status, resp.reason, dict(resp.headers.items()), _capped(resp.read(cap + 1))
     except urllib.error.HTTPError as e:
-        data = e.read().decode("utf-8", "replace") if hasattr(e, "read") else ""
-        return e.code, e.reason, dict(e.headers.items()) if e.headers else {}, data
+        raw = e.read(cap + 1) if hasattr(e, "read") else b""
+        return e.code, e.reason, dict(e.headers.items()) if e.headers else {}, _capped(raw)
 
 
 _add(Tool("rest-client", "REST Client", "REST Client", kind="rest",

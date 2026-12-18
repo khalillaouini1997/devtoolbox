@@ -394,17 +394,34 @@ def _toon_encode_list(v, unit, level):
     lines = []
     for item in v:
         if isinstance(item, dict):
+            complex_first = False
+            if item:
+                first_val = next(iter(item.values()))
+                complex_first = isinstance(first_val, dict) or (
+                    isinstance(first_val, list)
+                    and not all(not isinstance(x, (dict, list)) for x in first_val))
+            if complex_first:
+                # Dash-alone form: keeps indent levels unambiguous for parsers.
+                lines.append(f"{pad}-")
+                lines.extend(_toon_encode(item, unit, level + 1))
+                continue
             sub = _toon_encode(item, unit, level + 1)
             first = sub[0]
             lines.append(pad + "- " + first[len(pad + unit):] if first.startswith(pad + unit) else pad + "- " + first.strip())
             lines.extend(sub[1:])
         elif isinstance(item, list):
-            sub = _toon_encode_list(item, unit, level + 1)
-            if sub:
-                lines.append(pad + "- " + sub[0][len(pad + unit):] if sub[0].startswith(pad + unit) else pad + "-")
-                lines.extend(sub[1:])
+            fields = _toon_uniform_table(item)
+            if fields is not None:
+                lines.append(f"{pad}- [{len(item)}]{{{','.join(fields)}}}:" )
+                for row in item:
+                    lines.append(pad + unit + ",".join(_toon_scalar(row[f]) for f in fields))
+            elif all(not isinstance(x, (dict, list)) for x in item):
+                lines.append(f"{pad}- [{len(item)}]: " + ",".join(_toon_scalar(x) for x in item))
+            elif not item:
+                lines.append(f"{pad}- [0]:")
             else:
-                lines.append(pad + "- []")
+                lines.append(f"{pad}- [{len(item)}]:")
+                lines.extend(_toon_encode_list(item, unit, level + 1))
         else:
             lines.append(f"{pad}- {_toon_scalar(item)}")
     return lines
@@ -435,12 +452,35 @@ def _toon_parse_scalar(tok):
 
 
 def _toon_split_row(line):
+    # Split on commas outside quotes, RETAINING the quotes so quoted scalars
+    # like "true" stay strings (csv.reader would strip them and lose that).
     if '"' not in line:
         return line.split(",")
-    try:
-        return next(csv.reader(io.StringIO(line)))
-    except Exception:
-        return line.split(",")
+    cells, buf, in_quotes = [], [], False
+    i = 0
+    while i < len(line):
+        ch = line[i]
+        if in_quotes:
+            buf.append(ch)
+            if ch == "\\" and i + 1 < len(line):
+                buf.append(line[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_quotes = False
+            i += 1
+            continue
+        if ch == '"':
+            in_quotes = True
+            buf.append(ch)
+        elif ch == ",":
+            cells.append("".join(buf))
+            buf = []
+        else:
+            buf.append(ch)
+        i += 1
+    cells.append("".join(buf))
+    return cells
 
 
 _KEY_RE = re.compile(r"^([^:\[\]{}]+?)(?:\[(\d+)\](?:\{([^}]*)\})?)?:(?:\s(.*))?$")
@@ -449,12 +489,10 @@ _KEY_RE = re.compile(r"^([^:\[\]{}]+?)(?:\[(\d+)\](?:\{([^}]*)\})?)?:(?:\s(.*))?
 class _ToonParser:
     def __init__(self, text):
         self.lines = [ln.rstrip("\n") for ln in text.splitlines() if ln.strip() != ""]
-        self.unit = 2
-        for ln in self.lines:
-            stripped = ln.lstrip(" ")
-            if stripped != ln:
-                self.unit = max(1, len(ln) - len(stripped))
-                break
+        # Unit = smallest positive indent (the first indented line may be
+        # several levels deep, e.g. inside a list-item dict).
+        indents = [len(ln) - len(ln.lstrip(" ")) for ln in self.lines if ln[:1] == " "]
+        self.unit = min(indents) if indents else 2
 
     def indent(self, line):
         return (len(line) - len(line.lstrip(" "))) // self.unit
@@ -502,9 +540,6 @@ class _ToonParser:
             if self.indent(line) != level or not (line.strip().startswith("- ") or line.strip() == "-"):
                 break
             content = line.strip()[1:].lstrip()
-            # Synthesize a line at level+1 for the item body.
-            fake = " " * (self.unit * (level + 1)) + content
-            self.lines[i] = fake
             if content == "":
                 # Body is the following deeper block.
                 if i + 1 < len(self.lines) and self.indent(self.lines[i + 1]) > level:
@@ -514,6 +549,39 @@ class _ToonParser:
                 items.append(None)
                 i += 1
                 continue
+            if content == "[]":
+                items.append([])
+                i += 1
+                continue
+            if content == "{}":
+                items.append({})
+                i += 1
+                continue
+            if content.startswith("["):
+                m = re.match(r"^\[(\d+)\](?:\{([^}]*)\})?:\s?(.*)$", content)
+                if m:
+                    fields, rest = m.group(2), m.group(3)
+                    i += 1
+                    if fields is not None:
+                        cols = fields.split(",") if fields else []
+                        rows = []
+                        while i < len(self.lines) and self.indent(self.lines[i]) > level:
+                            cells = _toon_split_row(self.lines[i].strip())
+                            rows.append({cols[j]: _toon_parse_scalar(cells[j]) if j < len(cells) else None
+                                         for j in range(len(cols))})
+                            i += 1
+                        items.append(rows)
+                    elif rest:
+                        items.append([_toon_parse_scalar(c) for c in _toon_split_row(rest) if c != ""])
+                    elif i < len(self.lines) and self.indent(self.lines[i]) > level:
+                        value, i = self.block(i, self.indent(self.lines[i]))
+                        items.append(value)
+                    else:
+                        items.append([])
+                    continue
+            # Synthesize a line at level+1 for the item body.
+            fake = " " * (self.unit * (level + 1)) + content
+            self.lines[i] = fake
             m = _KEY_RE.match(content)
             if m and (m.group(4) is not None or content.endswith(":") or m.group(2) is not None):
                 value, i = self.dict_block(i, level + 1)
@@ -811,7 +879,129 @@ def format_sql(text, uppercase=True):
     return "\n".join(lines) + "\n"
 
 
+def format_html(text, indent="2"):
+    if not text.strip():
+        return text
+    unit = "\t" if indent == "tab" else " " * (int(indent) if str(indent).isdigit() else 2)
+    void = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
+            "meta", "param", "source", "track", "wbr"}
+    lines = []
+    level = 0
+    for tok in re.split(r"(<[^>]+>)", text):
+        if not tok:
+            continue
+        if tok.startswith("<"):
+            m = re.match(r"</\s*([A-Za-z][\w-]*)", tok)
+            opening = re.match(r"<\s*([A-Za-z][\w-]*)", tok)
+            if m:
+                level = max(0, level - 1)
+                lines.append(unit * level + tok.strip())
+            elif tok.startswith("<!") or tok.rstrip().endswith("/>") or \
+                    (opening and opening.group(1).lower() in void):
+                lines.append(unit * level + tok.strip())
+            else:
+                lines.append(unit * level + tok.strip())
+                level += 1
+        else:
+            content = tok.strip()
+            if content:
+                lines.append(unit * level + content)
+    return "\n".join(lines) + "\n"
+
+
+def format_css(text):
+    if not text.strip():
+        return text
+    tokens = re.findall(r"/\*.*?\*/|[^{};]+|[{};]", text, flags=re.S)
+    lines = []
+    level = 0
+    buf = []
+
+    def flush_buf():
+        if buf:
+            line = " ".join(buf)
+            if level >= 1 and ":" in line and not line.lstrip().startswith("/*"):
+                prop, _, rest = line.partition(":")
+                if re.fullmatch(r"[-\w]+", prop.strip()):
+                    line = prop.strip() + ": " + rest.strip()
+            lines.append("  " * level + line)
+            buf.clear()
+
+    for tok in tokens:
+        t = tok.strip()
+        if not t:
+            continue
+        if t == "{":
+            lines.append("  " * level + " ".join(buf) + " {")
+            buf.clear()
+            level += 1
+        elif t == "}":
+            flush_buf()
+            level = max(0, level - 1)
+            lines.append("  " * level + "}")
+        elif t == ";":
+            if buf:
+                buf[-1] += ";"
+            flush_buf()
+        else:
+            buf.append(t)
+    flush_buf()
+    return "\n".join(lines) + "\n"
+
+
+def format_js(text):
+    if not text.strip():
+        return text
+    token_re = r"'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|`(?:[^`\\]|\\.)*`|//[^\n]*|/\*.*?\*/|[{}();]|[^\s{}();]+"
+    tokens = re.findall(token_re, text, flags=re.S)
+    lines = []
+    level = 0
+    paren = 0
+    buf = []
+
+    def flush():
+        if buf:
+            lines.append("  " * level + " ".join(buf))
+            buf.clear()
+
+    for tok in tokens:
+        if tok == "{":
+            buf.append(tok)
+            flush()
+            level += 1
+        elif tok == "}":
+            flush()
+            level = max(0, level - 1)
+            buf.append(tok)
+        elif tok == ";":
+            buf.append(tok)
+            if paren == 0:
+                flush()
+        elif tok == "(":
+            paren += 1
+            buf.append(tok)
+        elif tok == ")":
+            paren = max(0, paren - 1)
+            buf.append(tok)
+        else:
+            buf.append(tok)
+    flush()
+    return "\n".join(lines) + "\n"
+
+
 # ---------------------------------------------------------------- validators
+
+def _reject_external_schema_refs(node):
+    if isinstance(node, dict):
+        for key, val in node.items():
+            if key == "$ref" and isinstance(val, str) and re.match(r"^(https?|file)://", val):
+                raise ToolError("External schema references are blocked (http/https/file $ref); "
+                                "inline the schema or use internal #/ refs.")
+            _reject_external_schema_refs(val)
+    elif isinstance(node, list):
+        for item in node:
+            _reject_external_schema_refs(item)
+
 
 def _validate_schema(data, schema_text):
     errors = []
@@ -819,6 +1009,7 @@ def _validate_schema(data, schema_text):
         schema = json.loads(schema_text)
     except Exception as e:
         raise ToolError(f"Invalid schema JSON: {e}")
+    _reject_external_schema_refs(schema)
     # Fast path: compiled validators (fastjsonschema) are several times faster
     # than the pure-Python jsonschema meta-validator on large instances.
     # Trade-off: it reports the first error only; the jsonschema fallback
@@ -906,7 +1097,7 @@ def base64_decode(text):
     t = re.sub(r"\s+", "", text)
     try:
         return base64.b64decode(t, validate=True).decode("utf-8")
-    except (binascii.Error, UnicodeDecodeError) as e:
+    except ValueError as e:  # binascii.Error and UnicodeDecodeError are ValueErrors
         raise ToolError(f"Invalid Base64: {e}")
 
 

@@ -25,5 +25,7 @@ jobs:
         run: python run_tests.py
       - name: All-tools smoke test
         run: python test_all_tools.py
+      - name: Hardening sweep
+        run: python test_hardening.py
       - name: CLI smoke test
         run: python -m devtoolbox.cli list

@@ -217,4 +217,25 @@ _sql_big = " ".join(f"SELECT id, name FROM users WHERE id = {i} ORDER BY name LI
 _sql_out = run("sql-format", _sql_big)
 check("sql format 2000 stmts", _sql_out.count("FROM users") == 2000 and "ORDER BY" in _sql_out)
 
+# hardening regressions
+check("base64 unicode garbage", raises("base64-decode", "☃☃"))
+check("cron invalid range", raises("cron-parser", "99 9 * * *"))
+check("cron invalid token", raises("cron-parser", "x 9 * * *"))
+check("cron step zero", raises("cron-parser", "*/0 * * * *"))
+check("external schema ref blocked",
+      raises("json-validate", '{"a":1}', schema='{"$ref":"https://example.com/s.json"}'))
+_html1 = run("html-format", "<div><p>hi</p><p>bye</p></div>")
+check("html-format", "<p>" in _html1 and run("html-format", _html1) == _html1)
+_css1 = run("css-format", "body{color:red;} .a { margin: 0; }")
+check("css-format", "color: red;" in _css1 and run("css-format", _css1) == _css1)
+_js1 = run("js-format", "function f(){ return 1; }")
+check("js-format", "function f" in _js1 and run("js-format", _js1) == _js1)
+for _label, _v in [("toon nested A", {"id": [[], 54.6]}),
+                   ("toon nested B", {"name": [[False, 1, None], {"x": 1}]}),
+                   ("toon nested C", {"name": [449, "Alice", "true"]}),
+                   ("toon nested F", [{"note": [-1, {"score": 588}, [167]], "id": "x"}]),
+                   ("toon nested G", [{"city": {"x": {"a": 1}, "score": False}, "note": 1}]),
+                   ("toon nested H", [{"city": {"x": 1, "y": 2}, "note": 1}])]:
+    check(_label, engine.parse_format("toon", engine.serialize_format("toon", _v)) == _v)
+
 print(f"ALL PASS ({passed} checks)")
