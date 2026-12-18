@@ -9,6 +9,7 @@ import json
 import sys
 
 from . import __version__
+from . import licensing
 from .engine import ToolError, FORMATS
 from .tools import TOOLS, CATEGORIES, tool_by_id
 
@@ -60,6 +61,10 @@ def build_parser():
 
     mp = sub.add_parser("mcp", help="Run an MCP server on stdin/stdout so AI agents can use the tools.")
     mp.set_defaults(func=cmd_mcp)
+
+    act = sub.add_parser("activate", help="Activate a license key (when licensing is enabled in this build).")
+    act.add_argument("key", help="License key token")
+    act.set_defaults(func=cmd_activate)
 
     for tool in _text_tools():
         sp = sub.add_parser(tool.id, help=tool.description)
@@ -154,8 +159,38 @@ def cmd_file_tool(args, tool):
             fout.close()
 
 
+def _license_gate(tool):
+    status = licensing.evaluate()
+    if not licensing.is_allowed(tool.id, status):
+        print(licensing.LICENSE_REQUIRED_MSG, file=sys.stderr)
+        return False
+    return True
+
+
+def cmd_activate(args):
+    cfg = licensing.load_config()
+    if not cfg.get("enabled"):
+        print("Licensing is not enabled in this build; all tools are available.")
+        return 0
+    pub = cfg.get("public_key_pem") or ""
+    if not pub:
+        print("error: no public key configured in this build", file=sys.stderr)
+        return 1
+    try:
+        payload = licensing.verify_license(args.key, pub)
+    except Exception as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    licensing.save_stored_token(args.key.strip())
+    who = payload.get("licensee", "")
+    print(f"License activated for {who}" if who else "License activated")
+    return 0
+
+
 def cmd_tool(args):
     tool = args.tool
+    if not _license_gate(tool):
+        return 77
     if tool.file_mode:
         return cmd_file_tool(args, tool)
     text = _read_input(args)
@@ -228,6 +263,8 @@ def cmd_mcp(args):
             arguments = params.get("arguments") or {}
             if tool is None or tool.kind != "text":
                 error = {"code": -32602, "message": f"Unknown tool: {params.get('name')}"}
+            elif not licensing.is_allowed(tool.id, licensing.evaluate()):
+                result = {"content": [{"type": "text", "text": licensing.LICENSE_REQUIRED_MSG}], "isError": True}
             else:
                 opts = tool.defaults()
                 for o in tool.options:

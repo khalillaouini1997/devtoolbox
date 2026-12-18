@@ -29,7 +29,7 @@
     <div class="sidebar-head">TOOLS</div>
     <input id="search" type="search" placeholder="Search tools… (Ctrl+K)">
     <div id="tool-tree"></div>
-    <div class="sidebar-foot"><span id="tool-count"></span></div>
+    <div class="sidebar-foot"><span id="tool-count"></span><button id="btn-license" class="btn ghost small-btn">License…</button></div>
   </aside>
 
   <main id="main">
@@ -95,7 +95,7 @@
     </section>
 
     <section id="view-regex" class="view hidden">
-      <h2>Regex Tester <span class="muted small">(Python re flavor)</span></h2>
+      <h2>Regex Tester <span class="muted small">(PCRE-like flavor)</span></h2>
       <label class="field-label">Pattern</label>
       <input id="regex-pattern" class="text-input mono" value="(\w+)@(\w+)\.(\w+)">
       <div class="check-row" id="regex-flags">
@@ -208,6 +208,18 @@
   <div class="palette-box">
     <input id="palette-input" placeholder="Type a tool name…">
     <div id="palette-list"></div>
+  </div>
+</div>
+
+<div id="license-modal" class="hidden">
+  <div class="palette-box license-box">
+    <h3>License</h3>
+    <p id="license-status" class="muted"></p>
+    <textarea id="license-key" rows="3" placeholder="Paste your license key"></textarea>
+    <div class="action-bar">
+      <button id="license-activate" class="btn primary">Activate</button>
+      <button id="license-close" class="btn ghost">Close</button>
+    </div>
   </div>
 </div>
 

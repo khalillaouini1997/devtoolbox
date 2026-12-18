@@ -238,4 +238,55 @@ for _label, _v in [("toon nested A", {"id": [[], 54.6]}),
                    ("toon nested H", [{"city": {"x": 1, "y": 2}, "note": 1}])]:
     check(_label, engine.parse_format("toon", engine.serialize_format("toon", _v)) == _v)
 
+# TOON quoted/special keys + tabular field names
+for _label, _v in [("toon special keys", {"a b": 1, "x:y": [1, 2], "123": {"a,b": 3}}),
+                   ("toon special fields", [{"a b": 1, "x:y": 2}, {"a b": 3, "x:y": 4}])]:
+    check(_label, engine.parse_format("toon", engine.serialize_format("toon", _v)) == _v)
+
+# SQL full-parser output shape (sqlglot puts SELECT on its own line)
+_sql2 = run("sql-format", "select id, name from users where id = 1;")
+check("sqlglot pretty output", _sql2.startswith("SELECT\n") and "FROM users" in _sql2)
+
+# JSON Schema: all errors reported for small instances
+_errs = engine.validate_format(
+    "json", '{"id":"x","name":1}',
+    '{"type":"object","properties":{"id":{"type":"integer"},"name":{"type":"string"}}}', "jsonschema")
+check("jsonschema multi-error small", len(_errs) >= 2, str(_errs))
+
+# Regex: variable-length lookbehind (PCRE-like flavor via regex module)
+check("regex variable lookbehind", T.regex_test(r"(?<=\w{2})@", "", "ab@cd").startswith("1 match"))
+
+# Token counter exactness follows tiktoken availability
+try:
+    import tiktoken  # noqa: F401
+    _tok_expected = "tokens: 2"
+except Exception:
+    _tok_expected = "tokens: 3"  # ceil(11/4) estimate fallback
+check("token counter", _tok_expected in run("token-counter", "hello world"))
+
+# Licensing: sign/verify with a throwaway keypair (never committed), tamper + expiry + gating
+from devtoolbox import licensing as _lic
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat, PublicFormat
+_k = Ed25519PrivateKey.generate()
+_priv = _k.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()).decode()
+_pub = _k.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo).decode()
+_tok = _lic.make_license({"licensee": "Test User", "exp": 9999999999}, _priv)
+check("license verify", _lic.verify_license(_tok, _pub)["licensee"] == "Test User")
+try:
+    _lic.verify_license(_tok[:-2] + "aa", _pub)
+    _tamper = False
+except ValueError:
+    _tamper = True
+check("license tamper rejected", _tamper)
+try:
+    _lic.verify_license(_lic.make_license({"licensee": "Old", "exp": 1}, _priv), _pub)
+    _expired = False
+except ValueError:
+    _expired = True
+check("license expired rejected", _expired)
+check("license gating free tool", _lic.is_allowed("uuid", {"enabled": True, "active": False}))
+check("license gating pro blocked", not _lic.is_allowed("hash", {"enabled": True, "active": False}))
+check("license gating disabled allows all", _lic.is_allowed("hash", {"enabled": False, "active": False}))
+
 print(f"ALL PASS ({passed} checks)")

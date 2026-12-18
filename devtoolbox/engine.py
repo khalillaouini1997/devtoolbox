@@ -353,7 +353,7 @@ def _toon_encode(value, unit="  ", level=0):
         if not value:
             return [pad + "{}"]
         for k, v in value.items():
-            key = str(k)
+            key = _toon_key(k)
             if isinstance(v, dict):
                 if not v:
                     lines.append(f"{pad}{key}: {{}}")
@@ -363,7 +363,7 @@ def _toon_encode(value, unit="  ", level=0):
             elif isinstance(v, list):
                 fields = _toon_uniform_table(v)
                 if fields is not None:
-                    lines.append(f"{pad}{key}[{len(v)}]{{{','.join(fields)}}}:" )
+                    lines.append(f"{pad}{key}[{len(v)}]{{{','.join(_toon_key(f) for f in fields)}}}:" )
                     for row in v:
                         lines.append(pad + unit + ",".join(_toon_scalar(row[f]) for f in fields))
                 elif all(not isinstance(x, (dict, list)) for x in v):
@@ -379,7 +379,7 @@ def _toon_encode(value, unit="  ", level=0):
     if isinstance(value, list):
         fields = _toon_uniform_table(value)
         if fields is not None:
-            lines.append(f"[{len(value)}]{{{','.join(fields)}}}:" )
+            lines.append(f"[{len(value)}]{{{','.join(_toon_key(f) for f in fields)}}}:" )
             for row in value:
                 lines.append(unit + ",".join(_toon_scalar(row[f]) for f in fields))
             return lines
@@ -412,7 +412,7 @@ def _toon_encode_list(v, unit, level):
         elif isinstance(item, list):
             fields = _toon_uniform_table(item)
             if fields is not None:
-                lines.append(f"{pad}- [{len(item)}]{{{','.join(fields)}}}:" )
+                lines.append(f"{pad}- [{len(item)}]{{{','.join(_toon_key(f) for f in fields)}}}:" )
                 for row in item:
                     lines.append(pad + unit + ",".join(_toon_scalar(row[f]) for f in fields))
             elif all(not isinstance(x, (dict, list)) for x in item):
@@ -483,7 +483,25 @@ def _toon_split_row(line):
     return cells
 
 
-_KEY_RE = re.compile(r"^([^:\[\]{}]+?)(?:\[(\d+)\](?:\{([^}]*)\})?)?:(?:\s(.*))?$")
+def _toon_key(k):
+    s = str(k)
+    if s and re.fullmatch(r"[A-Za-z0-9_.\-]+", s) and not _INT_RE.match(s) \
+            and not _FLOAT_RE.match(s) and s not in ("null", "true", "false"):
+        return s
+    return json.dumps(s, ensure_ascii=False)
+
+
+def _toon_unquote(tok):
+    tok = tok.strip()
+    if tok.startswith('"'):
+        try:
+            return json.loads(tok)
+        except Exception:
+            return tok
+    return tok
+
+
+_KEY_RE = re.compile(r"^(\"(?:[^\"\\]|\\.)*\"|[^:\[\]{}]+?)(?:\[(\d+)\](?:\{([^}]*)\})?)?:(?:\s(.*))?$")
 
 
 class _ToonParser:
@@ -515,7 +533,7 @@ class _ToonParser:
                 fields, rest = m.group(2), m.group(3)
                 i += 1
                 if fields is not None:
-                    cols = fields.split(",") if fields else []
+                    cols = [_toon_unquote(c) for c in _toon_split_row(fields)] if fields else []
                     rows = []
                     while i < len(self.lines) and self.indent(self.lines[i]) > level:
                         cells = _toon_split_row(self.lines[i].strip())
@@ -563,7 +581,7 @@ class _ToonParser:
                     fields, rest = m.group(2), m.group(3)
                     i += 1
                     if fields is not None:
-                        cols = fields.split(",") if fields else []
+                        cols = [_toon_unquote(c) for c in _toon_split_row(fields)] if fields else []
                         rows = []
                         while i < len(self.lines) and self.indent(self.lines[i]) > level:
                             cells = _toon_split_row(self.lines[i].strip())
@@ -603,10 +621,11 @@ class _ToonParser:
             m = _KEY_RE.match(stripped)
             if not m:
                 break
-            key, count, fields, rest = m.group(1).strip(), m.group(2), m.group(3), m.group(4)
+            key = _toon_unquote(m.group(1))
+            count, fields, rest = m.group(2), m.group(3), m.group(4)
             i += 1
             if fields is not None:
-                cols = fields.split(",") if fields else []
+                cols = [_toon_unquote(c) for c in _toon_split_row(fields)] if fields else []
                 rows = []
                 while i < len(self.lines) and self.indent(self.lines[i]) > level:
                     cells = _toon_split_row(self.lines[i].strip())
@@ -809,9 +828,28 @@ for _phrase in sorted(_SQL_MAJOR, key=len, reverse=True):
 _SQL_KEYWORDS = {"AND", "OR", "NOT", "NULL", "AS", "ON", "IN", "IS", "BETWEEN", "LIKE",
                  "CASE", "WHEN", "THEN", "ELSE", "END", "DISTINCT", "ALL", "EXISTS"}
 
-# shortcut: simple keyword formatter (no full SQL grammar); good enough for
-# readability, upgrade to a real parser (e.g. sqlparse) if exact formatting matters.
 def format_sql(text, uppercase=True):
+    # Hybrid: full-parser formatting (sqlglot) for typical interactive sizes,
+    # fast keyword formatter for very large inputs (sqlglot is ~20x slower).
+    if not text.strip():
+        return text
+    if uppercase and len(text) <= 256 * 1024:
+        try:
+            import sqlglot
+            stmts = [s for s in sqlglot.parse(text) if s is not None]
+            if stmts:
+                out = ";\n".join(s.sql(pretty=True) for s in stmts)
+                if text.rstrip().endswith(";"):
+                    out += ";"
+                return out + "\n"
+        except Exception:
+            pass
+    return _format_sql_fast(text, uppercase)
+
+
+# shortcut: simple keyword formatter (no full SQL grammar); used for large
+# inputs where full parsing is too slow, and as sqlglot fallback on parse errors.
+def _format_sql_fast(text, uppercase=True):
     if not text.strip():
         return text
     # tokenize keeping quoted strings intact
@@ -1024,6 +1062,17 @@ def _validate_schema(data, schema_text):
             _validate(data)
             return []
         except fastjsonschema.JsonSchemaException as e:
+            # Small instances: collect ALL errors via the reference validator.
+            try:
+                if len(json.dumps(data, default=str)) <= 200_000:
+                    import jsonschema as _js
+                    _errs = sorted(_js.validators.validator_for(schema)(schema).iter_errors(data),
+                                   key=lambda err: list(err.absolute_path))
+                    if _errs:
+                        return [f"{('/' + '/'.join(str(p) for p in err.absolute_path)) if err.absolute_path else '(root)'}: {err.message}"
+                                for err in _errs]
+            except Exception:
+                pass
             _path = getattr(e, "path", None) or []
             _where = "/" + "/".join(str(p) for p in _path) if _path else "(root)"
             return [f"{_where}: {getattr(e, 'message', str(e))}"]

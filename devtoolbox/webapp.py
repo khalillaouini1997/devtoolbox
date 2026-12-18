@@ -15,6 +15,7 @@ import webview
 
 from . import __version__
 from .engine import ToolError, parse_format
+from . import licensing
 from . import tools as tools_mod
 from .tools import TOOLS, tool_by_id
 
@@ -54,9 +55,29 @@ class Api:
 
     # -- registry / state ---------------------------------------------
     def list_tools(self):
+        enabled = bool(licensing.load_config().get("enabled"))
         return [{"id": t.id, "title": t.title, "category": t.category, "kind": t.kind,
                  "description": t.description, "options": t.options, "sample": t.sample,
-                 "file_mode": t.file_mode, "auto": t.auto} for t in TOOLS]
+                 "file_mode": t.file_mode, "auto": t.auto,
+                 "free": t.id in licensing.FREE_TOOLS,
+                 "pro": bool(enabled and t.id not in licensing.FREE_TOOLS)} for t in TOOLS]
+
+    def license_status(self):
+        return licensing.evaluate()
+
+    def activate_license(self, token):
+        cfg = licensing.load_config()
+        if not cfg.get("enabled"):
+            return {"ok": False, "error": "Licensing is not enabled in this build"}
+        pub = cfg.get("public_key_pem") or ""
+        if not pub:
+            return {"ok": False, "error": "No public key configured in this build"}
+        try:
+            payload = licensing.verify_license(token or "", pub)
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+        licensing.save_stored_token((token or "").strip())
+        return {"ok": True, "payload": payload}
 
     def get_state(self):
         # NOTE: keep "theme" (a string) first — pywebview's GTK bridge can
@@ -80,6 +101,8 @@ class Api:
         tool = tool_by_id(tool_id)
         if tool is None or tool.kind != "text" or tool.func is None:
             return {"ok": False, "error": f"Unknown text tool: {tool_id}"}
+        if not licensing.is_allowed(tool.id, licensing.evaluate()):
+            return {"ok": False, "error": licensing.LICENSE_REQUIRED_MSG, "pro": True}
         merged = tool.defaults()
         merged.update(opts or {})
         try:
@@ -93,6 +116,8 @@ class Api:
         tool = tool_by_id(tool_id)
         if tool is None:
             return {"ok": False, "error": f"Unknown tool: {tool_id}"}
+        if not licensing.is_allowed(tool.id, licensing.evaluate()):
+            return {"ok": False, "error": licensing.LICENSE_REQUIRED_MSG, "pro": True}
         fmt = tool_id.split("-")[0]
         try:
             return {"ok": True, "data": parse_format(fmt, text or "")}

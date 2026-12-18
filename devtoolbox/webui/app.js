@@ -9,7 +9,9 @@ const ZONES = ["UTC","Africa/Tunis","Africa/Algiers","Africa/Cairo","Europe/Pari
 let api = null;
 let TOOLS = [], byId = new Map();
 let favorites = new Set(), recents = [], theme = "dark", favOnly = false;
-let tabs = new Map(), tabOrder = [], activeId = null;
+let tabs = new Map(), tabOrder = [], activeId = null; // activeId holds a tab UID (toolId#n); duplicates allowed
+let tabCounter = 0;
+function activeTool(){ const st = tabs.get(activeId); return st ? st.tool : null; }
 let editors = {};
 let optControls = new Map();
 let runTimer = null, viewerTimer = null, diffTimer = null, regexTimer = null, previewTimer = null;
@@ -110,10 +112,11 @@ function buildSidebar(){
     for (const t of items){
       shown++;
       const b = document.createElement("button");
-      b.className = "tool-item" + (t.id === activeId ? " active" : "");
-      b.textContent = (favorites.has(t.id) ? "★ " : "") + t.title;
-      b.title = t.id;
+      b.className = "tool-item" + (t.id === (activeTool() && activeTool().id) ? " active" : "");
+      b.innerHTML = `${favorites.has(t.id) ? "★ " : ""}${escapeHtml(t.title)}${t.pro ? ' <span class="pro-badge">PRO</span>' : ""}`;
+      b.title = t.id + (t.pro ? " (Pro)" : "");
       b.onclick = ()=>openTool(t.id);
+      b.addEventListener("auxclick", (e)=>{ if (e.button === 1){ e.preventDefault(); openTool(t.id, true); } });
       det.appendChild(b);
     }
     tree.appendChild(det);
@@ -123,18 +126,23 @@ function buildSidebar(){
 function renderTabs(){
   const bar = $("tabbar");
   bar.innerHTML = "";
-  for (const id of tabOrder){
-    const t = byId.get(id);
+  for (const uid of tabOrder){
+    const st = tabs.get(uid); if (!st) continue;
+    const t = st.tool;
     const el = document.createElement("div");
-    el.className = "tab" + (id === activeId ? " active" : "");
-    el.innerHTML = `<span>${(favorites.has(id)?"★ ":"")}${escapeHtml(t.title)}</span>`;
+    el.className = "tab" + (uid === activeId ? " active" : "");
+    el.innerHTML = `<span>${(favorites.has(t.id)?"★ ":"")}${escapeHtml(t.title)}${t.pro ? ' <span class="pro-badge">PRO</span>' : ""}</span>`;
     const x = document.createElement("button");
     x.className = "close"; x.textContent = "×"; x.title = "Close tab";
-    x.onclick = (e)=>{ e.stopPropagation(); closeTab(id); };
+    x.onclick = (e)=>{ e.stopPropagation(); closeTab(uid); };
     el.appendChild(x);
-    el.onclick = ()=>openTool(id);
+    el.onclick = ()=>selectTab(uid);
     bar.appendChild(el);
   }
+  const plus = document.createElement("button");
+  plus.className = "tab plus"; plus.textContent = "+"; plus.title = "Duplicate active tool tab";
+  plus.onclick = ()=>{ const t = activeTool(); if (t) openTool(t.id, true); };
+  bar.appendChild(plus);
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
@@ -146,30 +154,46 @@ function saveTabState(){
   if (st.tool.kind === "text" && editors.output) st.output = editors.output.getValue();
   st.opts = gatherOpts();
 }
-function openTool(id){
-  const tool = byId.get(id);
-  if (!tool) return;
+function selectTab(uid){
+  const st = tabs.get(uid); if (!st) return;
   saveTabState();
-  if (!tabs.has(id)){
-    tabs.set(id, {tool, input: tool.sample || "", output: "", opts: null, pendingB64: null});
-    tabOrder.push(id);
-  }
-  activeId = id;
-  const st = tabs.get(id);
-  // recents
-  recents = [id, ...recents.filter(r=>r!==id)].slice(0,15);
+  activeId = uid;
+  const tool = st.tool;
+  recents = [tool.id, ...recents.filter(r=>r!==tool.id)].slice(0,15);
   api.set_state({recents}).catch(()=>{});
   renderTabs(); buildSidebar();
   $("status-tool").textContent = tool.title;
   showToolView(tool, st);
 }
-function closeTab(id){
-  if (id === activeId) saveTabState();
-  tabs.delete(id);
-  tabOrder = tabOrder.filter(x=>x!==id);
-  if (activeId === id){
+function openTool(id, duplicate){
+  const tool = byId.get(id);
+  if (!tool) return;
+  if (!duplicate){
+    for (const uid of tabOrder){
+      if (tabs.get(uid).tool.id === id){
+        if (uid !== activeId) selectTab(uid);
+        return;
+      }
+    }
+  }
+  saveTabState();
+  const uid = `${id}#${++tabCounter}`;
+  tabs.set(uid, {tool, uid, input: tool.sample || "", output: "", opts: null, pendingB64: null});
+  tabOrder.push(uid);
+  activeId = uid;
+  recents = [id, ...recents.filter(r=>r!==id)].slice(0,15);
+  api.set_state({recents}).catch(()=>{});
+  renderTabs(); buildSidebar();
+  $("status-tool").textContent = tool.title;
+  showToolView(tool, tabs.get(uid));
+}
+function closeTab(uid){
+  if (uid === activeId) saveTabState();
+  tabs.delete(uid);
+  tabOrder = tabOrder.filter(x=>x!==uid);
+  if (activeId === uid){
     activeId = null;
-    if (tabOrder.length) openTool(tabOrder[tabOrder.length-1]);
+    if (tabOrder.length) selectTab(tabOrder[tabOrder.length-1]);
     else { showView("view-welcome"); $("status-tool").textContent=""; renderWelcome(); }
   }
   renderTabs(); buildSidebar();
@@ -246,13 +270,13 @@ function gatherOpts(){
 }
 function debounceRun(){
   if (!activeId) return;
-  const tool = byId.get(activeId);
+  const tool = activeTool();
   if (!tool || !tool.auto) return;
   clearTimeout(runTimer);
   runTimer = setTimeout(runActive, 350);
 }
 async function runActive(){
-  const tool = byId.get(activeId);
+  const tool = activeTool();
   if (!tool || tool.kind !== "text") return;
   const st = tabs.get(activeId);
   const text = editors.input ? editors.input.getValue() : "";
@@ -328,7 +352,7 @@ function renderTree(el, key, value, depth){
   return d;
 }
 async function rebuildViewer(){
-  const tool = byId.get(activeId);
+  const tool = activeTool();
   if (!tool || tool.kind !== "viewer" || !editors.viewer) return;
   const res = await api.parse_data(tool.id, editors.viewer.getValue());
   const treeEl = $("viewer-tree");
@@ -439,7 +463,7 @@ async function sendRest(){
 
 /* ---------------- preview ---------------- */
 async function renderPreview(){
-  const tool = byId.get(activeId);
+  const tool = activeTool();
   if (!tool) return;
   const src = $("preview-source").value;
   let html = src;
@@ -528,12 +552,39 @@ async function copyText(text){
   }
 }
 function toggleFavorite(){
-  const tool = byId.get(activeId); if (!tool) return;
+  const tool = activeTool(); if (!tool) return;
   if (favorites.has(tool.id)) favorites.delete(tool.id); else favorites.add(tool.id);
   api.set_state({favorites:[...favorites]}).catch(()=>{});
   $("btn-fav").textContent = favorites.has(tool.id) ? "★ Favorite" : "☆ Favorite";
   renderTabs(); buildSidebar();
   toast(favorites.has(tool.id) ? "Added to favorites" : "Removed from favorites");
+}
+
+/* ---------------- licensing ---------------- */
+async function refreshTools(){
+  TOOLS = await api.list_tools();
+  byId = new Map(TOOLS.map(t=>[t.id,t]));
+  buildSidebar(); renderTabs();
+}
+async function openLicense(){
+  const st = await api.license_status();
+  const el = $("license-status");
+  if (!st.enabled) el.textContent = "Licensing is not enabled in this build — every tool is available.";
+  else if (st.active) el.textContent = "Active — licensed to " + ((st.payload && st.payload.licensee) || "");
+  else el.textContent = "No active license — free tools only." + (st.error ? " (" + st.error + ")" : "");
+  $("license-modal").classList.remove("hidden");
+  $("license-key").focus();
+}
+async function doActivate(){
+  const res = await api.activate_license($("license-key").value.trim());
+  if (res.ok){
+    toast("License activated");
+    $("license-key").value = "";
+    await refreshTools();
+    await openLicense();
+  } else {
+    toast("Activation failed: " + res.error);
+  }
 }
 
 /* ---------------- init ---------------- */
@@ -587,7 +638,7 @@ async function init(){
 
     $("btn-run").onclick = runActive;
     $("btn-sample").onclick = ()=>{
-      const tool = byId.get(activeId); if (!tool) return;
+      const tool = activeTool(); if (!tool) return;
       editors.input.setValue(tool.sample || "");
     };
     $("btn-clear").onclick = ()=>{ editors.input.setValue(""); editors.input.focus(); };
@@ -597,7 +648,7 @@ async function init(){
     };
     $("btn-fav").onclick = toggleFavorite;
     $("btn-open").onclick = async ()=>{
-      const tool = byId.get(activeId); if (!tool) return;
+      const tool = activeTool(); if (!tool) return;
       if (tool.file_mode === "encode_file" || tool.file_mode === "decode_file"){
         // streamed path-to-path in Python: safe for huge files, nothing crosses the bridge
         const res = tool.file_mode === "encode_file" ? await api.encode_file_dialog() : await api.decode_file_dialog();
@@ -613,13 +664,13 @@ async function init(){
       editors.input.setValue(res.text || "");
     };
     $("btn-save").onclick = async ()=>{
-      const tool = byId.get(activeId); if (!tool) return;
+      const tool = activeTool(); if (!tool) return;
       const st2 = tabs.get(activeId);
       let res;
       if (tool.file_mode === "decode_file" && st2 && st2.pendingB64){
         res = await api.save_file_dialog("", "decoded.bin", st2.pendingB64);
       } else {
-        res = await api.save_file_dialog(editors.output.getValue(), activeId + ".txt");
+        res = await api.save_file_dialog(editors.output.getValue(), tool.id + ".txt");
       }
       if (res.ok) toast("Saved to " + res.path);
       else if (!res.cancelled) setStatus("Error: " + res.error, true);
@@ -706,6 +757,12 @@ async function init(){
       else if (e.key === "Escape"){ closePalette(); }
     });
     $("palette").addEventListener("mousedown", (e)=>{ if (e.target.id === "palette") closePalette(); });
+
+    // licensing dialog
+    $("btn-license").onclick = openLicense;
+    $("license-close").onclick = ()=>$("license-modal").classList.add("hidden");
+    $("license-activate").onclick = doActivate;
+    $("license-modal").addEventListener("mousedown", (e)=>{ if (e.target.id === "license-modal") e.currentTarget.classList.add("hidden"); });
 
     // keyboard shortcuts
     window.addEventListener("keydown", (e)=>{

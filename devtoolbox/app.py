@@ -396,7 +396,7 @@ class RegexTab(ttk.Frame):
     def __init__(self, parent, app, tool):
         super().__init__(parent)
         self.font = app.editor_font
-        ttk.Label(self, text="Regex Tester (Python `re` flavor)", font=("TkDefaultFont", 12, "bold")).pack(anchor="w", padx=8, pady=6)
+        ttk.Label(self, text="Regex Tester (PCRE-like flavor)", font=("TkDefaultFont", 12, "bold")).pack(anchor="w", padx=8, pady=6)
         row = ttk.Frame(self)
         row.pack(fill="x", padx=8)
         ttk.Label(row, text="Pattern:").pack(side="left")

@@ -617,8 +617,8 @@ _add(Tool("lorem-ipsum", "Lorem Ipsum Generator", "Utilities",
 
 
 def _token_counter(text, o):
-    # shortcut: tiktoken not vendored; estimate ~4 chars/token and label it.
-    # Upgrade: pip install tiktoken for exact counts per encoding.
+    # tiktoken is vendored; its BPE encoding files download on first use per
+    # encoding, so offline first-runs fall back to the ~4 chars/token estimate.
     chars = len(text)
     words = len(text.split())
     lines = text.count("\n") + (1 if text else 0)
@@ -1089,16 +1089,21 @@ _add(Tool("http-request-parser", "HTTP Request Parser", "Utilities",
 # ---------------------------------------------------------------- special tools (GUI panels)
 
 def regex_test(pattern, flags, subject, replacement=""):
-    flagmap = {"i": re.IGNORECASE, "m": re.MULTILINE, "s": re.DOTALL, "x": re.VERBOSE}
+    try:
+        import regex as _rxmod
+        _mod, _label = _rxmod, "PCRE-like (regex module)"
+    except Exception:
+        _mod, _label = re, "Python re"
+    flagmap = {"i": _mod.IGNORECASE, "m": _mod.MULTILINE, "s": _mod.DOTALL, "x": _mod.VERBOSE}
     fl = 0
     for f in flags:
         fl |= flagmap.get(f, 0)
     try:
-        rx = re.compile(pattern, fl)
-    except re.error as e:
+        rx = _mod.compile(pattern, fl)
+    except Exception as e:
         raise ToolError(f"Invalid regex: {e}")
     matches = list(rx.finditer(subject))
-    lines = [f"{len(matches)} match(es) (Python re flavor)"]
+    lines = [f"{len(matches)} match(es) ({_label} flavor)"]
     for i, m in enumerate(matches[:200], 1):
         groups = ", ".join(f"g{j}={g!r}" for j, g in enumerate(m.groups(), 1) if g is not None)
         lines.append(f"#{i} [{m.start()}:{m.end()}] {m.group(0)!r}" + (f"  ({groups})" if groups else ""))

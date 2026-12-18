@@ -12,3 +12,6 @@ zxing-cpp==3.2.2
 lxml==6.2.1
 pywebview==6.2.1
 tzdata==2026.6
+sqlglot==30.41.0
+tiktoken==0.14.0
+regex==2026.12.10

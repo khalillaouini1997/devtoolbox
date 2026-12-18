@@ -90,16 +90,34 @@ python3 -m devtoolbox.cli mcp
 
 ## Shortcuts / limits (deliberate v1 simplifications)
 
-- No licensing of any kind — every tool is available.
-- SQL formatter is a keyword/indentation formatter, not a full parser.
-- TOON support covers the common shapes (objects, uniform tables,
-  scalar lists, nested lists) rather than every edge of the spec.
-- Token counting falls back to a ~4 chars/token estimate unless the
-  optional `tiktoken` package is installed.
-- JSON Schema validation uses fastjsonschema when available (much faster
-  on large instances; reports the first error only). Schemas it cannot
-  compile fall back to the reference `jsonschema` validator, which
-  reports all errors.
-- Regex tester uses Python `re` flavor (not PCRE).
-- HTML/Markdown preview renders in your system browser.
-- One tab per tool (no duplicated tabs).
+- Licensing is **optional and disabled by default** (every tool
+  available). Publishers can enable it: run `scripts/license_keygen.py`
+  once (private key stays outside the repo), ship a
+  `devtoolbox/license_config.json` with the public key, and issue keys
+  with `scripts/license_sign.py`. Free set: timestamp, date calculator,
+  cron parser, chmod calculator, UUID tools, JSON→XML. CLI gates with
+  exit 77 (`devtoolbox activate <key>`), MCP likewise; the Tkinter
+  fallback is not gated (web GUI is the shipped shell).
+- SQL formatting uses the sqlglot full parser for inputs up to 256 KB;
+  larger inputs (or unparsable SQL) use the fast built-in keyword
+  formatter, so megabyte files stay interactive.
+- TOON covers objects, uniform tables, scalar/nested/empty lists and
+  quoted keys/fields; alternative delimiters (tab/pipe) used by some
+  TOON implementations are not yet supported.
+- Token counting is exact via the vendored `tiktoken` (its encoding
+  files download on first use per encoding; offline that first run
+  falls back to a ~4 chars/token estimate).
+- JSON Schema validation uses fastjsonschema when available (much
+  faster on large instances; first error only there). Small instances
+  (≤200 KB) fall through to the reference `jsonschema` validator and
+  report **all** errors; schemas fastjsonschema cannot compile also
+  use the reference validator. External `http(s)/file` `$ref`s are
+  blocked for security.
+- Regex tester uses the PCRE-like `regex` module when available
+  (variable-length lookbehind, possessive quantifiers, lazy anchors),
+  falling back to Python `re`.
+- HTML/Markdown preview renders in-app in the web GUI (sandboxed
+  iframe); the Tkinter fallback opens your system browser.
+- The web GUI supports duplicated tabs (tab-bar **+** button or
+  middle-click a sidebar tool); the Tkinter fallback keeps one tab
+  per tool.
