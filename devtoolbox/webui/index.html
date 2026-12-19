@@ -36,10 +36,35 @@
     <div id="tabbar"></div>
 
     <section id="view-welcome" class="view">
-      <h1>DevToolbox</h1>
-      <p class="muted">126 offline developer tools — convert, format, validate, encode and inspect data.</p>
+      <div class="welcome-hero">
+        <h1>DevToolbox</h1>
+        <p class="muted hero-sub">181 offline developer tools — convert, format, validate, encode and inspect data on your machine. No accounts, no telemetry.</p>
+        <p id="welcome-stats" class="muted small"></p>
+      </div>
+      <button id="welcome-search" class="welcome-search" title="Open command palette">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <span>Search or jump to a tool…</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+      <div class="welcome-row">
+        <span class="welcome-section-title">Theme</span>
+        <div class="theme-seg" id="theme-seg">
+          <button data-theme-mode="dark">Dark</button>
+          <button data-theme-mode="light">Light</button>
+          <button data-theme-mode="system">System</button>
+        </div>
+      </div>
+      <div id="welcome-fav-wrap" class="hidden">
+        <div class="welcome-section-title">★ Favorites</div>
+        <div class="welcome-grid" id="welcome-favorites"></div>
+      </div>
+      <div class="welcome-section-title">Recently used</div>
       <div class="welcome-grid" id="welcome-recent"></div>
-      <p class="muted small">Press <kbd>Ctrl+K</kbd> to find any tool. Everything runs locally on your machine.</p>
+      <div class="welcome-section-title">Browse by category</div>
+      <div class="cat-grid" id="welcome-categories"></div>
+      <p class="muted small welcome-keys">
+        <kbd>Ctrl+K</kbd> command palette · <kbd>Ctrl+W</kbd> close tab · middle-click a tool for a duplicate tab · everything runs locally on your machine
+      </p>
     </section>
 
     <section id="view-text" class="view hidden">

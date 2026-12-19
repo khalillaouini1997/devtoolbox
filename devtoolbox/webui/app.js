@@ -8,7 +8,7 @@ const ZONES = ["UTC","Africa/Tunis","Africa/Algiers","Africa/Cairo","Europe/Pari
 
 let api = null;
 let TOOLS = [], byId = new Map();
-let favorites = new Set(), recents = [], theme = "dark", favOnly = false;
+let favorites = new Set(), recents = [], theme = "dark", themeMode = "dark", favOnly = false;
 let tabs = new Map(), tabOrder = [], activeId = null; // activeId holds a tab UID (toolId#n); duplicates allowed
 let tabCounter = 0;
 function activeTool(){ const st = tabs.get(activeId); return st ? st.tool : null; }
@@ -490,17 +490,44 @@ function showPreview(tool){
 }
 
 /* ---------------- welcome ---------------- */
-function renderWelcome(){
-  const wrap = $("welcome-recent");
+function fillChips(wrap, ids){
   wrap.innerHTML = "";
-  const ids = (recents.length ? recents : ["json-to-yaml","json-format","jwt-decoder","uuid","qr-generator"]).slice(0,8);
-  for (const id of ids){
+  let count = 0;
+  for (const id of ids.slice(0, 8)){
     const t = byId.get(id); if (!t) continue;
     const b = document.createElement("button");
-    b.textContent = (favorites.has(id)?"★ ":"") + t.title;
+    b.textContent = (favorites.has(id) ? "★ " : "") + t.title;
     b.onclick = ()=>openTool(id);
     wrap.appendChild(b);
+    count++;
   }
+  return count;
+}
+function renderWelcome(){
+  const stats = $("welcome-stats");
+  if (stats) stats.textContent = `${TOOLS.length} tools · ${TOOLS.filter(t=>t.kind==="text").length} in CLI & MCP · 100% offline`;
+  fillChips($("welcome-recent"), recents.length ? recents : ["json-to-yaml","json-format","jwt-decoder","uuid","qr-generator"]);
+  const favWrap = $("welcome-fav-wrap");
+  const favCount = fillChips($("welcome-favorites"), [...favorites]);
+  favWrap.classList.toggle("hidden", favCount === 0);
+  const grid = $("welcome-categories");
+  grid.innerHTML = "";
+  for (const cat of CATS){
+    const items = TOOLS.filter(t=>t.category === cat);
+    if (!items.length) continue;
+    const card = document.createElement("button");
+    card.className = "cat-card";
+    card.innerHTML = `<span class="cat-name">${escapeHtml(cat)}</span><span class="cat-count">${items.length} tools</span><span class="cat-first">${escapeHtml(items[0].title)}</span>`;
+    card.onclick = ()=>{
+      favOnly = false;
+      const fb = $("btn-favorites"); if (fb) fb.classList.remove("active");
+      $("search").value = "";
+      buildSidebar();
+      openTool(items[0].id);
+    };
+    grid.appendChild(card);
+  }
+  syncThemeButtons();
 }
 
 /* ---------------- palette ---------------- */
@@ -542,11 +569,35 @@ function paletteChoose(){
 }
 
 /* ---------------- theme / misc ---------------- */
-function applyTheme(t, save){
-  theme = t;
-  document.documentElement.dataset.theme = t;
+const ICON_SUN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const ICON_MOON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+const ICON_MONITOR = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';
+function effectiveTheme(){
+  if (themeMode === "system")
+    return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  return themeMode;
+}
+function syncThemeButtons(){
+  document.querySelectorAll(".theme-seg button").forEach(b=>{
+    b.classList.toggle("active", b.dataset.themeMode === themeMode);
+  });
+  const icon = $("btn-theme");
+  if (icon){
+    icon.innerHTML = themeMode === "light" ? ICON_SUN : themeMode === "system" ? ICON_MONITOR : ICON_MOON;
+    icon.title = `Theme: ${themeMode} (click to switch)`;
+  }
+}
+function applyTheme(mode, save){
+  themeMode = ["dark", "light", "system"].includes(mode) ? mode : "dark";
+  theme = effectiveTheme();
+  document.documentElement.dataset.theme = theme;
   if (window.monaco) monaco.editor.setTheme(monacoTheme());
-  if (save && api) api.set_state({theme:t}).catch(()=>{});
+  syncThemeButtons();
+  if (save && api) api.set_state({theme: themeMode}).catch(()=>{});
+}
+function cycleTheme(){
+  const order = ["dark", "light", "system"];
+  applyTheme(order[(order.indexOf(themeMode) + 1) % order.length], true);
 }
 async function copyText(text){
   try { await navigator.clipboard.writeText(text); return true; }
@@ -563,7 +614,7 @@ function toggleFavorite(){
   if (favorites.has(tool.id)) favorites.delete(tool.id); else favorites.add(tool.id);
   api.set_state({favorites:[...favorites]}).catch(()=>{});
   $("btn-fav").textContent = favorites.has(tool.id) ? "★ Favorite" : "☆ Favorite";
-  renderTabs(); buildSidebar();
+  renderTabs(); buildSidebar(); renderWelcome();
   toast(favorites.has(tool.id) ? "Added to favorites" : "Removed from favorites");
 }
 
@@ -744,7 +795,8 @@ async function init(){
       : (st.favorites && Array.isArray(st.favorites.recents) ? st.favorites.recents : []);
     TOOLS = await api.list_tools();
     byId = new Map(TOOLS.map(t=>[t.id,t]));
-    applyTheme(st.theme || (st.favorites && st.favorites.theme) || "dark", false);
+    applyTheme(["dark", "light", "system"].includes(st.theme) ? st.theme
+      : (st.favorites && ["dark", "light", "system"].includes(st.favorites.theme) ? st.favorites.theme : "dark"), false);
 
     const hasMonaco = await loadMonaco();
     if (hasMonaco && window.monaco){
@@ -780,7 +832,16 @@ async function init(){
       buildSidebar();
     };
     $("btn-palette").onclick = openPalette;
-    $("btn-theme").onclick = ()=>applyTheme(theme === "dark" ? "light" : "dark", true);
+    $("btn-theme").onclick = cycleTheme;
+    $("welcome-search").onclick = openPalette;
+    document.querySelectorAll(".theme-seg button").forEach((b)=>{
+      b.onclick = ()=>applyTheme(b.dataset.themeMode, true);
+    });
+    if (window.matchMedia){
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      const onMq = ()=>{ if (themeMode === "system") applyTheme("system", false); };
+      if (mq.addEventListener) mq.addEventListener("change", onMq);
+    }
 
     $("btn-run").onclick = runActive;
     $("btn-sample").onclick = ()=>{

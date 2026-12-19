@@ -52,6 +52,26 @@ class Api:
     def __init__(self):
         self.window = None
         self._state = _load_json(STATE_FILE, {})
+        self._sanitize_state()
+
+    def _sanitize_state(self):
+        # Repair state files written by the old set_state signature bug, where
+        # a single JS object argument landed in `favorites` wholesale:
+        # {"favorites": {"recents": [...], "theme": "..."}}.
+        changed = False
+        fav = self._state.get("favorites")
+        if isinstance(fav, dict):
+            if isinstance(fav.get("recents"), list) and not isinstance(self._state.get("recents"), list):
+                self._state["recents"] = fav["recents"]
+            if isinstance(fav.get("theme"), str) and "theme" not in self._state:
+                self._state["theme"] = fav["theme"]
+            self._state["favorites"] = []
+            changed = True
+        elif not isinstance(fav, list):
+            self._state["favorites"] = []
+            changed = True
+        if changed:
+            _save_json(STATE_FILE, self._state)
 
     # -- registry / state ---------------------------------------------
     def list_tools(self):
@@ -86,13 +106,17 @@ class Api:
                 "favorites": self._state.get("favorites", []),
                 "recents": self._state.get("recents", [])}
 
-    def set_state(self, favorites=None, recents=None, theme=None):
-        if favorites is not None:
-            self._state["favorites"] = favorites
-        if recents is not None:
-            self._state["recents"] = recents
-        if theme is not None:
-            self._state["theme"] = theme
+    def set_state(self, state=None, **kwargs):
+        # Accept both calling conventions: set_state({"theme": ...}) as one
+        # positional dict (some bridges pass it that way instead of kwargs)
+        # and set_state(theme=...) as keyword arguments.
+        updates = {}
+        if isinstance(state, dict):
+            updates.update(state)
+        updates.update(kwargs)
+        for key in ("favorites", "recents", "theme"):
+            if key in updates and updates[key] is not None:
+                self._state[key] = updates[key]
         _save_json(STATE_FILE, self._state)
         return True
 

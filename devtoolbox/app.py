@@ -115,28 +115,51 @@ class TextToolTab(ttk.Frame):
         pane = ttk.PanedWindow(self, orient="vertical")
         pane.pack(fill="both", expand=True, padx=8, pady=4)
 
-        in_frame = ttk.Frame(pane)
-        ttk.Label(in_frame, text="Input").pack(anchor="w")
-        self.input = tk.Text(in_frame, font=self.font, wrap="none", undo=True)
-        self.input.pack(fill="both", expand=True)
-        self.input.insert("1.0", tool.sample or "")
-        pane.add(in_frame, weight=1)
-
-        out_frame = ttk.Frame(pane)
-        ttk.Label(out_frame, text="Output").pack(anchor="w")
-        self.output = tk.Text(out_frame, font=self.font, wrap="none")
-        self.output.pack(fill="both", expand=True)
-        pane.add(out_frame, weight=1)
-
-        # synchronized scrolling between the two panes
-        def sync_scroll(*args):
-            self.input.yview_moveto(float(args[0])) if False else None
+        # Synchronized scrolling between the two panes (vertical + horizontal).
+        def sync_y(*args):
             self.input.yview(*args)
             self.output.yview(*args)
-        # (scrollbars are implicit via Text's own; add scrollbars wired to both)
-        for txt in (self.input, self.output):
-            sb = ttk.Scrollbar(txt, command=sync_scroll)
-            sb.pack(side="right", fill="y")
+
+        def sync_x(*args):
+            self.input.xview(*args)
+            self.output.xview(*args)
+
+        def make_pane(label, undo=False):
+            frame = ttk.Frame(pane)
+            ttk.Label(frame, text=label).pack(anchor="w")
+            holder = ttk.Frame(frame)
+            holder.pack(fill="both", expand=True)
+            txt = tk.Text(holder, font=self.font, wrap="none", undo=undo)
+            txt.pack(side="left", fill="both", expand=True)
+            vsb = ttk.Scrollbar(holder, orient="vertical", command=sync_y)
+            vsb.pack(side="right", fill="y")
+            hsb = ttk.Scrollbar(frame, orient="horizontal", command=sync_x)
+            hsb.pack(fill="x")
+            txt.configure(yscrollcommand=vsb.set, xscrollcommand=hsb.set)
+            pane.add(frame, weight=1)
+            return txt
+
+        self.input = make_pane("Input", undo=True)
+        self.input.insert("1.0", tool.sample or "")
+        self.output = make_pane("Output")
+
+        def _wheel_factory(widget):
+            def _wheel(event):
+                if getattr(event, "delta", 0):
+                    steps = int(-event.delta / 120) or (-1 if event.delta > 0 else 1)
+                    widget.yview_scroll(steps, "units")
+                elif getattr(event, "num", 0) == 4:
+                    widget.yview_scroll(-3, "units")
+                elif getattr(event, "num", 0) == 5:
+                    widget.yview_scroll(3, "units")
+                return "break"
+            return _wheel
+
+        for _txt in (self.input, self.output):
+            _h = _wheel_factory(_txt)
+            _txt.bind("<MouseWheel>", _h)
+            _txt.bind("<Button-4>", _h)
+            _txt.bind("<Button-5>", _h)
 
         btns = ttk.Frame(self)
         btns.pack(fill="x", padx=8, pady=2)
