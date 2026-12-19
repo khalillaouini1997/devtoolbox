@@ -1,0 +1,1553 @@
+{
+  "source": "https://it-tools.tech main bundle (robots: Allow /, use=reference; factual metadata only)",
+  "crawled": "2026-12-19",
+  "tool_count": 87,
+  "tools": [
+    {
+      "slug": "ascii-text-drawer",
+      "path": "/ascii-text-drawer",
+      "title": "ASCII Art Text Generator",
+      "description": "Create ASCII art text with many fonts and styles.",
+      "keywords": [
+        "ascii",
+        "asciiart",
+        "text",
+        "drawer"
+      ],
+      "url": "https://it-tools.tech/ascii-text-drawer",
+      "category": "Text"
+    },
+    {
+      "slug": "base-converter",
+      "path": "/base-converter",
+      "title": "Integer base converter",
+      "description": "Convert a number between different bases (decimal, hexadecimal, binary, octal, base64, ...)",
+      "keywords": [
+        "integer",
+        "number",
+        "base",
+        "conversion",
+        "decimal",
+        "hexadecimal",
+        "binary",
+        "octal",
+        "base64"
+      ],
+      "url": "https://it-tools.tech/base-converter",
+      "category": "Converter"
+    },
+    {
+      "slug": "base64-file-converter",
+      "path": "/base64-file-converter",
+      "title": "Base64 file converter",
+      "description": "Convert a string, file, or image into its base64 representation.",
+      "keywords": [
+        "base64",
+        "converter",
+        "upload",
+        "image",
+        "file",
+        "conversion",
+        "web",
+        "data",
+        "format"
+      ],
+      "url": "https://it-tools.tech/base64-file-converter",
+      "category": "Converter"
+    },
+    {
+      "slug": "base64-string-converter",
+      "path": "/base64-string-converter",
+      "title": "Base64 string encoder/decoder",
+      "description": "Simply encode and decode strings into their base64 representation.",
+      "keywords": [
+        "base64",
+        "converter",
+        "conversion",
+        "web",
+        "data",
+        "format",
+        "atob",
+        "btoa"
+      ],
+      "url": "https://it-tools.tech/base64-string-converter",
+      "category": "Converter"
+    },
+    {
+      "slug": "basic-auth-generator",
+      "path": "/basic-auth-generator",
+      "title": "Basic auth generator",
+      "description": "Generate a base64 basic auth header from a username and password.",
+      "keywords": [
+        "basic",
+        "auth",
+        "generator",
+        "username",
+        "password",
+        "base64",
+        "authentication",
+        "header",
+        "authorization"
+      ],
+      "url": "https://it-tools.tech/basic-auth-generator",
+      "category": "Web"
+    },
+    {
+      "slug": "bcrypt",
+      "path": "/bcrypt",
+      "title": "bcrypt",
+      "description": "",
+      "keywords": [
+        "bcrypt",
+        "hash",
+        "compare",
+        "password",
+        "salt",
+        "round",
+        "storage",
+        "crypto"
+      ],
+      "url": "https://it-tools.tech/bcrypt",
+      "category": "Crypto"
+    },
+    {
+      "slug": "benchmark-builder",
+      "path": "/benchmark-builder",
+      "title": "Benchmark builder",
+      "description": "Easily compare execution time of tasks with this very simple online benchmark builder.",
+      "keywords": [
+        "benchmark",
+        "builder",
+        "execution",
+        "duration",
+        "mean",
+        "variance"
+      ],
+      "url": "https://it-tools.tech/benchmark-builder",
+      "category": "Measurement"
+    },
+    {
+      "slug": "bip39-generator",
+      "path": "/bip39-generator",
+      "title": "BIP39 passphrase generator",
+      "description": "Generate a BIP39 passphrase from an existing or random mnemonic, or get the mnemonic from the passphrase.",
+      "keywords": [
+        "BIP39",
+        "passphrase",
+        "generator",
+        "mnemonic",
+        "entropy"
+      ],
+      "url": "https://it-tools.tech/bip39-generator",
+      "category": "Crypto"
+    },
+    {
+      "slug": "c-lib",
+      "path": "/c-lib",
+      "title": "c-lib",
+      "description": "",
+      "keywords": [],
+      "url": "https://it-tools.tech/c-lib",
+      "category": null
+    },
+    {
+      "slug": "camera-recorder",
+      "path": "/camera-recorder",
+      "title": "Camera recorder",
+      "description": "Take a picture or record a video from your webcam or camera.",
+      "keywords": [
+        "camera",
+        "recoder"
+      ],
+      "url": "https://it-tools.tech/camera-recorder",
+      "category": "Images and videos"
+    },
+    {
+      "slug": "case-converter",
+      "path": "/case-converter",
+      "title": "Case converter",
+      "description": "Transform the case of a string and choose between different formats",
+      "keywords": [
+        "case",
+        "converter",
+        "camelCase",
+        "capitalCase",
+        "constantCase",
+        "dotCase",
+        "headerCase",
+        "noCase",
+        "paramCase",
+        "pascalCase",
+        "pathCase",
+        "sentenceCase",
+        "snakeCase"
+      ],
+      "url": "https://it-tools.tech/case-converter",
+      "category": "Converter"
+    },
+    {
+      "slug": "chmod-calculator",
+      "path": "/chmod-calculator",
+      "title": "Chmod calculator",
+      "description": "Compute your chmod permissions and commands with this online chmod calculator.",
+      "keywords": [
+        "chmod",
+        "calculator",
+        "file",
+        "permission",
+        "files",
+        "directory",
+        "folder",
+        "recursive",
+        "generator",
+        "octal"
+      ],
+      "url": "https://it-tools.tech/chmod-calculator",
+      "category": "Development"
+    },
+    {
+      "slug": "chronometer",
+      "path": "/chronometer",
+      "title": "chronometer",
+      "description": "",
+      "keywords": [
+        "chronometer",
+        "time",
+        "lap",
+        "duration",
+        "measure",
+        "pause",
+        "resume",
+        "stopwatch"
+      ],
+      "url": "https://it-tools.tech/chronometer",
+      "category": "Measurement"
+    },
+    {
+      "slug": "color-converter",
+      "path": "/color-converter",
+      "title": "Color converter",
+      "description": "Convert color between the different formats (hex, rgb, hsl and css name)",
+      "keywords": [
+        "color",
+        "converter"
+      ],
+      "url": "https://it-tools.tech/color-converter",
+      "category": "Converter"
+    },
+    {
+      "slug": "crontab-generator",
+      "path": "/crontab-generator",
+      "title": "Crontab generator",
+      "description": "Validate and generate crontab and get the human-readable description of the cron schedule.",
+      "keywords": [
+        "crontab",
+        "generator",
+        "cronjob",
+        "cron",
+        "schedule",
+        "parse",
+        "expression",
+        "year",
+        "month",
+        "week",
+        "day",
+        "minute",
+        "second"
+      ],
+      "url": "https://it-tools.tech/crontab-generator",
+      "category": "Development"
+    },
+    {
+      "slug": "date-converter",
+      "path": "/date-converter",
+      "title": "Date-time converter",
+      "description": "Convert date and time into the various different formats",
+      "keywords": [
+        "date",
+        "time",
+        "converter",
+        "iso",
+        "utc",
+        "timezone",
+        "year",
+        "month",
+        "day",
+        "minute",
+        "seconde"
+      ],
+      "url": "https://it-tools.tech/date-converter",
+      "category": "Converter"
+    },
+    {
+      "slug": "device-information",
+      "path": "/device-information",
+      "title": "Device information",
+      "description": "Get information about your current device (screen size, pixel-ratio, user agent, ...)",
+      "keywords": [
+        "device",
+        "information",
+        "screen",
+        "pixel",
+        "ratio",
+        "status",
+        "data",
+        "computer",
+        "size",
+        "user",
+        "agent"
+      ],
+      "url": "https://it-tools.tech/device-information",
+      "category": "Web"
+    },
+    {
+      "slug": "docker-run-to-docker-compose-converter",
+      "path": "/docker-run-to-docker-compose-converter",
+      "title": "docker-run-to-docker-compose-converter",
+      "description": "",
+      "keywords": [
+        "docker",
+        "run",
+        "compose",
+        "yaml",
+        "yml",
+        "convert",
+        "deamon"
+      ],
+      "url": "https://it-tools.tech/docker-run-to-docker-compose-converter",
+      "category": "Development"
+    },
+    {
+      "slug": "email-normalizer",
+      "path": "/email-normalizer",
+      "title": "Email normalizer",
+      "description": "Normalize email addresses to a standard format for easier comparison. Useful for deduplication and data cleaning.",
+      "keywords": [
+        "email",
+        "normalizer"
+      ],
+      "url": "https://it-tools.tech/email-normalizer",
+      "category": "Development"
+    },
+    {
+      "slug": "emoji-picker",
+      "path": "/emoji-picker",
+      "title": "Emoji picker",
+      "description": "Copy and paste emojis easily and get the unicode and code points value of each emoji.",
+      "keywords": [
+        "emoji",
+        "picker",
+        "unicode",
+        "copy",
+        "paste"
+      ],
+      "url": "https://it-tools.tech/emoji-picker",
+      "category": "Text"
+    },
+    {
+      "slug": "encryption",
+      "path": "/encryption",
+      "title": "encryption",
+      "description": "",
+      "keywords": [
+        "cypher",
+        "encipher",
+        "text",
+        "AES",
+        "TripleDES",
+        "Rabbit",
+        "RC4"
+      ],
+      "url": "https://it-tools.tech/encryption",
+      "category": "Crypto"
+    },
+    {
+      "slug": "eta-calculator",
+      "path": "/eta-calculator",
+      "title": "ETA calculator",
+      "description": "An ETA (Estimated Time of Arrival) calculator to determine the approximate end time of a task, for example, the end time and duration of a file download.",
+      "keywords": [
+        "eta",
+        "calculator",
+        "estimated",
+        "time",
+        "arrival",
+        "average"
+      ],
+      "url": "https://it-tools.tech/eta-calculator",
+      "category": "Math"
+    },
+    {
+      "slug": "git-memo",
+      "path": "/git-memo",
+      "title": "Git cheatsheet",
+      "description": "Git is a decentralized version management software. With this cheatsheet, you will have quick access to the most common git commands.",
+      "keywords": [
+        "git",
+        "push",
+        "force",
+        "pull",
+        "commit",
+        "amend",
+        "rebase",
+        "merge",
+        "reset",
+        "soft",
+        "hard",
+        "lease"
+      ],
+      "url": "https://it-tools.tech/git-memo",
+      "category": "Development"
+    },
+    {
+      "slug": "hash-text",
+      "path": "/hash-text",
+      "title": "Hash text",
+      "description": "Hash a text string using the function you need : MD5, SHA1, SHA256, SHA224, SHA512, SHA384, SHA3 or RIPEMD160",
+      "keywords": [
+        "hash",
+        "digest",
+        "crypto",
+        "security",
+        "text",
+        "MD5",
+        "SHA1",
+        "SHA256",
+        "SHA224",
+        "SHA512",
+        "SHA384",
+        "SHA3",
+        "RIPEMD160"
+      ],
+      "url": "https://it-tools.tech/hash-text",
+      "category": "Crypto"
+    },
+    {
+      "slug": "hmac-generator",
+      "path": "/hmac-generator",
+      "title": "Hmac generator",
+      "description": "Computes a hash-based message authentication code (HMAC) using a secret key and your favorite hashing function.",
+      "keywords": [
+        "hmac",
+        "generator",
+        "MD5",
+        "SHA1",
+        "SHA256",
+        "SHA224",
+        "SHA512",
+        "SHA384",
+        "SHA3",
+        "RIPEMD160"
+      ],
+      "url": "https://it-tools.tech/hmac-generator",
+      "category": "Crypto"
+    },
+    {
+      "slug": "html-entities",
+      "path": "/html-entities",
+      "title": "html-entities",
+      "description": "",
+      "keywords": [
+        "html",
+        "entities",
+        "escape",
+        "unescape",
+        "special",
+        "characters",
+        "tags"
+      ],
+      "url": "https://it-tools.tech/html-entities",
+      "category": "Web"
+    },
+    {
+      "slug": "html-wysiwyg-editor",
+      "path": "/html-wysiwyg-editor",
+      "title": "HTML WYSIWYG editor",
+      "description": "Online, feature-rich WYSIWYG HTML editor which generates the source code of the content immediately.",
+      "keywords": [
+        "html",
+        "wysiwyg",
+        "editor",
+        "p",
+        "ul",
+        "ol",
+        "converter",
+        "live"
+      ],
+      "url": "https://it-tools.tech/html-wysiwyg-editor",
+      "category": "Web"
+    },
+    {
+      "slug": "http-status-codes",
+      "path": "/http-status-codes",
+      "title": "HTTP status codes",
+      "description": "The list of all HTTP status codes, their name, and their meaning.",
+      "keywords": [
+        "http",
+        "status",
+        "codes"
+      ],
+      "url": "https://it-tools.tech/http-status-codes",
+      "category": "Web"
+    },
+    {
+      "slug": "iban-validator-and-parser",
+      "path": "/iban-validator-and-parser",
+      "title": "IBAN validator and parser",
+      "description": "Validate and parse IBAN numbers. Check if an IBAN is valid and get the country, BBAN, if it is a QR-IBAN and the IBAN friendly format.",
+      "keywords": [
+        "iban",
+        "validator",
+        "and",
+        "parser",
+        "bic",
+        "bank"
+      ],
+      "url": "https://it-tools.tech/iban-validator-and-parser",
+      "category": "Data"
+    },
+    {
+      "slug": "ipv4-address-converter",
+      "path": "/ipv4-address-converter",
+      "title": "IPv4 address converter",
+      "description": "Convert an IP address into decimal, binary, hexadecimal, or even an IPv6 representation of it.",
+      "keywords": [
+        "ipv4",
+        "address",
+        "converter",
+        "decimal",
+        "hexadecimal",
+        "binary",
+        "ipv6"
+      ],
+      "url": "https://it-tools.tech/ipv4-address-converter",
+      "category": "Network"
+    },
+    {
+      "slug": "ipv4-range-expander",
+      "path": "/ipv4-range-expander",
+      "title": "IPv4 range expander",
+      "description": "Given a start and an end IPv4 address, this tool calculates a valid IPv4 subnet along with its CIDR notation.",
+      "keywords": [
+        "ipv4",
+        "range",
+        "expander",
+        "subnet",
+        "creator",
+        "cidr"
+      ],
+      "url": "https://it-tools.tech/ipv4-range-expander",
+      "category": "Network"
+    },
+    {
+      "slug": "ipv4-subnet-calculator",
+      "path": "/ipv4-subnet-calculator",
+      "title": "IPv4 subnet calculator",
+      "description": "Parse your IPv4 CIDR blocks and get all the info you need about your subnet.",
+      "keywords": [
+        "ipv4",
+        "subnet",
+        "calculator",
+        "mask",
+        "network",
+        "cidr",
+        "netmask",
+        "bitmask",
+        "broadcast",
+        "address"
+      ],
+      "url": "https://it-tools.tech/ipv4-subnet-calculator",
+      "category": "Network"
+    },
+    {
+      "slug": "ipv6-ula-generator",
+      "path": "/ipv6-ula-generator",
+      "title": "IPv6 ULA generator",
+      "description": "Generate your own local, non-routable IP addresses for your network according to RFC4193.",
+      "keywords": [
+        "ipv6",
+        "ula",
+        "generator",
+        "rfc4193",
+        "network",
+        "private"
+      ],
+      "url": "https://it-tools.tech/ipv6-ula-generator",
+      "category": "Network"
+    },
+    {
+      "slug": "json-diff",
+      "path": "/json-diff",
+      "title": "JSON diff",
+      "description": "Compare two JSON objects and get the differences between them.",
+      "keywords": [
+        "json",
+        "diff",
+        "compare",
+        "difference",
+        "object",
+        "data"
+      ],
+      "url": "https://it-tools.tech/json-diff",
+      "category": "Web"
+    },
+    {
+      "slug": "json-minify",
+      "path": "/json-minify",
+      "title": "JSON minify",
+      "description": "Minify and compress your JSON by removing unnecessary whitespace.",
+      "keywords": [
+        "json",
+        "minify",
+        "format"
+      ],
+      "url": "https://it-tools.tech/json-minify",
+      "category": "Development"
+    },
+    {
+      "slug": "json-prettify",
+      "path": "/json-prettify",
+      "title": "JSON prettify and format",
+      "description": "Prettify your JSON string into a friendly, human-readable format.",
+      "keywords": [
+        "json",
+        "viewer",
+        "prettify",
+        "format"
+      ],
+      "url": "https://it-tools.tech/json-prettify",
+      "category": "Development"
+    },
+    {
+      "slug": "json-to-csv",
+      "path": "/json-to-csv",
+      "title": "JSON to CSV",
+      "description": "Convert JSON to CSV with automatic header detection.",
+      "keywords": [
+        "json",
+        "to",
+        "csv",
+        "convert"
+      ],
+      "url": "https://it-tools.tech/json-to-csv",
+      "category": "Development"
+    },
+    {
+      "slug": "json-to-toml",
+      "path": "/json-to-toml",
+      "title": "JSON to TOML",
+      "description": "Parse and convert JSON to TOML.",
+      "keywords": [
+        "json",
+        "parse",
+        "toml",
+        "convert",
+        "transform"
+      ],
+      "url": "https://it-tools.tech/json-to-toml",
+      "category": "Converter"
+    },
+    {
+      "slug": "json-to-xml",
+      "path": "/json-to-xml",
+      "title": "JSON to XML",
+      "description": "Convert JSON to XML",
+      "keywords": [
+        "json",
+        "xml"
+      ],
+      "url": "https://it-tools.tech/json-to-xml",
+      "category": "Converter"
+    },
+    {
+      "slug": "json-to-yaml-converter",
+      "path": "/json-to-yaml-converter",
+      "title": "JSON to YAML converter",
+      "description": "Simply convert JSON to YAML with this online live converter.",
+      "keywords": [
+        "yaml",
+        "to",
+        "json"
+      ],
+      "url": "https://it-tools.tech/json-to-yaml-converter",
+      "category": "Converter"
+    },
+    {
+      "slug": "jwt-parser",
+      "path": "/jwt-parser",
+      "title": "JWT parser",
+      "description": "Parse and decode your JSON Web Token (jwt) and display its content.",
+      "keywords": [
+        "jwt",
+        "parser",
+        "decode",
+        "typ",
+        "alg",
+        "iss",
+        "sub",
+        "aud",
+        "exp",
+        "nbf",
+        "iat",
+        "jti",
+        "json",
+        "web",
+        "token"
+      ],
+      "url": "https://it-tools.tech/jwt-parser",
+      "category": "Web"
+    },
+    {
+      "slug": "keycode-info",
+      "path": "/keycode-info",
+      "title": "Keycode info",
+      "description": "Find the javascript keycode, code, location and modifiers of any pressed key.",
+      "keywords": [
+        "keycode",
+        "info",
+        "code",
+        "javascript",
+        "event",
+        "keycodes",
+        "which",
+        "keyboard",
+        "press",
+        "modifier",
+        "alt",
+        "ctrl",
+        "meta",
+        "shift"
+      ],
+      "url": "https://it-tools.tech/keycode-info",
+      "category": "Web"
+    },
+    {
+      "slug": "list-converter",
+      "path": "/list-converter",
+      "title": "List converter",
+      "description": "This tool can process column-based data and apply various changes (transpose, add prefix and suffix, reverse list, sort list, lowercase values, truncate values) to each row.",
+      "keywords": [
+        "list",
+        "converter",
+        "sort",
+        "reverse",
+        "prefix",
+        "suffix",
+        "lowercase",
+        "truncate"
+      ],
+      "url": "https://it-tools.tech/list-converter",
+      "category": "Converter"
+    },
+    {
+      "slug": "lorem-ipsum-generator",
+      "path": "/lorem-ipsum-generator",
+      "title": "Lorem ipsum generator",
+      "description": "Lorem ipsum is a placeholder text commonly used to demonstrate the visual form of a document or a typeface without relying on meaningful content",
+      "keywords": [
+        "lorem",
+        "ipsum",
+        "dolor",
+        "sit",
+        "amet",
+        "placeholder",
+        "text",
+        "filler",
+        "random",
+        "generator"
+      ],
+      "url": "https://it-tools.tech/lorem-ipsum-generator",
+      "category": "Text"
+    },
+    {
+      "slug": "mac-address-generator",
+      "path": "/mac-address-generator",
+      "title": "MAC address generator",
+      "description": "Enter the quantity and prefix. MAC addresses will be generated in your chosen case (uppercase or lowercase)",
+      "keywords": [
+        "mac",
+        "address",
+        "generator",
+        "random",
+        "prefix"
+      ],
+      "url": "https://it-tools.tech/mac-address-generator",
+      "category": "Network"
+    },
+    {
+      "slug": "mac-address-lookup",
+      "path": "/mac-address-lookup",
+      "title": "MAC address lookup",
+      "description": "Find the vendor and manufacturer of a device by its MAC address.",
+      "keywords": [
+        "mac",
+        "address",
+        "lookup",
+        "vendor",
+        "parser",
+        "manufacturer"
+      ],
+      "url": "https://it-tools.tech/mac-address-lookup",
+      "category": "Network"
+    },
+    {
+      "slug": "markdown-to-html",
+      "path": "/markdown-to-html",
+      "title": "Markdown to HTML",
+      "description": "Convert Markdown to Html and allow to print (as PDF)",
+      "keywords": [
+        "markdown",
+        "html",
+        "converter",
+        "pdf"
+      ],
+      "url": "https://it-tools.tech/markdown-to-html",
+      "category": "Converter"
+    },
+    {
+      "slug": "math-evaluator",
+      "path": "/math-evaluator",
+      "title": "Math evaluator",
+      "description": "A calculator for evaluating mathematical expressions. You can use functions like sqrt, cos, sin, abs, etc.",
+      "keywords": [
+        "math",
+        "evaluator",
+        "calculator",
+        "expression",
+        "abs",
+        "acos",
+        "acosh",
+        "acot",
+        "acoth",
+        "acsc",
+        "acsch",
+        "asec",
+        "asech",
+        "asin",
+        "asinh",
+        "atan",
+        "atan2",
+        "atanh",
+        "cos",
+        "cosh",
+        "cot",
+        "coth",
+        "csc",
+        "csch",
+        "sec",
+        "sech",
+        "sin",
+        "sinh",
+        "sqrt",
+        "tan",
+        "tanh"
+      ],
+      "url": "https://it-tools.tech/math-evaluator",
+      "category": "Math"
+    },
+    {
+      "slug": "mime-types",
+      "path": "/mime-types",
+      "title": "MIME types",
+      "description": "Convert MIME types to file extensions and vice-versa.",
+      "keywords": [
+        "mime",
+        "types",
+        "extension",
+        "content",
+        "type"
+      ],
+      "url": "https://it-tools.tech/mime-types",
+      "category": "Web"
+    },
+    {
+      "slug": "numeronym-generator",
+      "path": "/numeronym-generator",
+      "title": "numeronym-generator",
+      "description": "",
+      "keywords": [
+        "numeronym",
+        "generator",
+        "abbreviation",
+        "i18n",
+        "a11y",
+        "l10n"
+      ],
+      "url": "https://it-tools.tech/numeronym-generator",
+      "category": "Text"
+    },
+    {
+      "slug": "og-meta-generator",
+      "path": "/og-meta-generator",
+      "title": "Open graph meta generator",
+      "description": "Generate open-graph and socials HTML meta tags for your website.",
+      "keywords": [
+        "meta",
+        "tag",
+        "generator",
+        "social",
+        "title",
+        "description",
+        "image",
+        "share",
+        "online",
+        "website",
+        "open",
+        "graph",
+        "og"
+      ],
+      "url": "https://it-tools.tech/og-meta-generator",
+      "category": "Web"
+    },
+    {
+      "slug": "otp-generator",
+      "path": "/otp-generator",
+      "title": "OTP code generator",
+      "description": "Generate and validate time-based OTP (one time password) for multi-factor authentication.",
+      "keywords": [
+        "otp",
+        "code",
+        "generator",
+        "validator",
+        "one",
+        "time",
+        "password",
+        "authentication",
+        "MFA",
+        "mobile",
+        "device",
+        "security",
+        "TOTP",
+        "Time",
+        "HMAC"
+      ],
+      "url": "https://it-tools.tech/otp-generator",
+      "category": "Web"
+    },
+    {
+      "slug": "password-strength-analyser",
+      "path": "/password-strength-analyser",
+      "title": "Password strength analyser",
+      "description": "Discover the strength of your password with this client-side-only password strength analyser and crack time estimation tool.",
+      "keywords": [
+        "password",
+        "strength",
+        "analyser",
+        "and",
+        "crack",
+        "time",
+        "estimation",
+        "brute",
+        "force",
+        "attack",
+        "entropy",
+        "cracking",
+        "hash",
+        "hashing",
+        "algorithm",
+        "algorithms",
+        "md5",
+        "sha1",
+        "sha256",
+        "sha512",
+        "bcrypt",
+        "scrypt",
+        "argon2",
+        "argon2id",
+        "argon2i",
+        "argon2d"
+      ],
+      "url": "https://it-tools.tech/password-strength-analyser",
+      "category": "Crypto"
+    },
+    {
+      "slug": "pdf-signature-checker",
+      "path": "/pdf-signature-checker",
+      "title": "PDF signature checker",
+      "description": "Verify the signatures of a PDF file. A signed PDF file contains one or more signatures that may be used to determine whether the contents of the file have been altered since the file was signed.",
+      "keywords": [
+        "pdf",
+        "signature",
+        "checker",
+        "verify",
+        "validate",
+        "sign"
+      ],
+      "url": "https://it-tools.tech/pdf-signature-checker",
+      "category": "Crypto"
+    },
+    {
+      "slug": "percentage-calculator",
+      "path": "/percentage-calculator",
+      "title": "Percentage calculator",
+      "description": "Easily calculate percentages from a value to another value, or from a percentage to a value.",
+      "keywords": [
+        "percentage",
+        "calculator",
+        "calculate",
+        "value",
+        "number",
+        "%"
+      ],
+      "url": "https://it-tools.tech/percentage-calculator",
+      "category": "Math"
+    },
+    {
+      "slug": "phone-parser-and-formatter",
+      "path": "/phone-parser-and-formatter",
+      "title": "Phone parser and formatter",
+      "description": "Parse, validate and format phone numbers. Get information about the phone number, like the country code, type, etc.",
+      "keywords": [
+        "phone",
+        "parser",
+        "formatter",
+        "validate",
+        "format",
+        "number",
+        "telephone",
+        "mobile",
+        "cell",
+        "international",
+        "national"
+      ],
+      "url": "https://it-tools.tech/phone-parser-and-formatter",
+      "category": "Data"
+    },
+    {
+      "slug": "qrcode-generator",
+      "path": "/qrcode-generator",
+      "title": "QR Code generator",
+      "description": "Generate and download a QR code for a URL (or just plain text), and customize the background and foreground colors.",
+      "keywords": [
+        "qr",
+        "code",
+        "generator",
+        "square",
+        "color",
+        "link",
+        "low",
+        "medium",
+        "quartile",
+        "high",
+        "transparent"
+      ],
+      "url": "https://it-tools.tech/qrcode-generator",
+      "category": "Images and videos"
+    },
+    {
+      "slug": "random-port-generator",
+      "path": "/random-port-generator",
+      "title": "random-port-generator",
+      "description": "",
+      "keywords": [
+        "system",
+        "port",
+        "lan",
+        "generator",
+        "random",
+        "development",
+        "computer"
+      ],
+      "url": "https://it-tools.tech/random-port-generator",
+      "category": "Development"
+    },
+    {
+      "slug": "regex-memo",
+      "path": "/regex-memo",
+      "title": "Regex cheatsheet",
+      "description": "Javascript Regex/Regular Expression cheatsheet",
+      "keywords": [
+        "regex",
+        "regular",
+        "expression",
+        "javascript",
+        "memo",
+        "cheatsheet"
+      ],
+      "url": "https://it-tools.tech/regex-memo",
+      "category": "Development"
+    },
+    {
+      "slug": "regex-tester",
+      "path": "/regex-tester",
+      "title": "Regex Tester",
+      "description": "Test your regular expressions with sample text.",
+      "keywords": [
+        "regex",
+        "tester",
+        "sample",
+        "expression"
+      ],
+      "url": "https://it-tools.tech/regex-tester",
+      "category": "Development"
+    },
+    {
+      "slug": "roman-numeral-converter",
+      "path": "/roman-numeral-converter",
+      "title": "Roman numeral converter",
+      "description": "Convert Roman numerals to numbers and convert numbers to Roman numerals.",
+      "keywords": [
+        "roman",
+        "arabic",
+        "converter",
+        "X",
+        "I",
+        "V",
+        "L",
+        "C",
+        "D",
+        "M"
+      ],
+      "url": "https://it-tools.tech/roman-numeral-converter",
+      "category": "Converter"
+    },
+    {
+      "slug": "rsa-key-pair-generator",
+      "path": "/rsa-key-pair-generator",
+      "title": "RSA key pair generator",
+      "description": "Generate a new random RSA private and public pem certificate key pair.",
+      "keywords": [
+        "rsa",
+        "key",
+        "pair",
+        "generator",
+        "public",
+        "private",
+        "secret",
+        "ssh",
+        "pem"
+      ],
+      "url": "https://it-tools.tech/rsa-key-pair-generator",
+      "category": "Crypto"
+    },
+    {
+      "slug": "safelink-decoder",
+      "path": "/safelink-decoder",
+      "title": "Outlook Safelink decoder",
+      "description": "Decode Outlook SafeLink links",
+      "keywords": [
+        "outlook",
+        "safelink",
+        "decoder"
+      ],
+      "url": "https://it-tools.tech/safelink-decoder",
+      "category": "Web"
+    },
+    {
+      "slug": "slugify-string",
+      "path": "/slugify-string",
+      "title": "Slugify string",
+      "description": "Make a string url, filename and id safe.",
+      "keywords": [
+        "slugify",
+        "string",
+        "escape",
+        "emoji",
+        "special",
+        "character",
+        "space",
+        "trim"
+      ],
+      "url": "https://it-tools.tech/slugify-string",
+      "category": "Web"
+    },
+    {
+      "slug": "sql-prettify",
+      "path": "/sql-prettify",
+      "title": "SQL prettify and format",
+      "description": "Format and prettify your SQL queries online (it supports various SQL dialects).",
+      "keywords": [
+        "sql",
+        "prettify",
+        "beautify",
+        "GCP BigQuery",
+        "IBM DB2",
+        "Apache Hive",
+        "MariaDB",
+        "MySQL",
+        "Couchbase N1QL",
+        "Oracle PL/SQL",
+        "PostgreSQL",
+        "Amazon Redshift",
+        "Spark",
+        "SQL Server Transact-SQL"
+      ],
+      "url": "https://it-tools.tech/sql-prettify",
+      "category": "Development"
+    },
+    {
+      "slug": "string-obfuscator",
+      "path": "/string-obfuscator",
+      "title": "String obfuscator",
+      "description": "Obfuscate a string (like a secret, an IBAN, or a token) to make it shareable and identifiable without revealing its content.",
+      "keywords": [
+        "string",
+        "obfuscator",
+        "secret",
+        "token",
+        "hide",
+        "obscure",
+        "mask",
+        "masking"
+      ],
+      "url": "https://it-tools.tech/string-obfuscator",
+      "category": "Text"
+    },
+    {
+      "slug": "svg-placeholder-generator",
+      "path": "/svg-placeholder-generator",
+      "title": "SVG placeholder generator",
+      "description": "Generate svg images to use as a placeholder in your applications.",
+      "keywords": [
+        "svg",
+        "placeholder",
+        "generator",
+        "image",
+        "size",
+        "mockup"
+      ],
+      "url": "https://it-tools.tech/svg-placeholder-generator",
+      "category": "Images and videos"
+    },
+    {
+      "slug": "temperature-converter",
+      "path": "/temperature-converter",
+      "title": "Temperature converter",
+      "description": "Degrees temperature conversions for Kelvin, Celsius, Fahrenheit, Rankine, Delisle, Newton, Réaumur, and Rømer.",
+      "keywords": [
+        "temperature",
+        "converter",
+        "degree",
+        "Kelvin",
+        "Celsius",
+        "Fahrenheit",
+        "Rankine",
+        "Delisle",
+        "Newton",
+        "Réaumur",
+        "Rømer"
+      ],
+      "url": "https://it-tools.tech/temperature-converter",
+      "category": "Measurement"
+    },
+    {
+      "slug": "text-diff",
+      "path": "/text-diff",
+      "title": "Text diff",
+      "description": "Compare two texts and see the differences between them.",
+      "keywords": [
+        "text",
+        "diff",
+        "compare",
+        "string",
+        "text diff",
+        "code"
+      ],
+      "url": "https://it-tools.tech/text-diff",
+      "category": "Text"
+    },
+    {
+      "slug": "text-statistics",
+      "path": "/text-statistics",
+      "title": "Text statistics",
+      "description": "Get information about a text, the number of characters, the number of words, its size in bytes, ...",
+      "keywords": [
+        "text",
+        "statistics",
+        "length",
+        "characters",
+        "count",
+        "size",
+        "bytes"
+      ],
+      "url": "https://it-tools.tech/text-statistics",
+      "category": "Text"
+    },
+    {
+      "slug": "text-to-binary",
+      "path": "/text-to-binary",
+      "title": "Text to ASCII binary",
+      "description": "Convert text to its ASCII binary representation and vice-versa.",
+      "keywords": [
+        "text",
+        "to",
+        "binary",
+        "converter",
+        "encode",
+        "decode",
+        "ascii"
+      ],
+      "url": "https://it-tools.tech/text-to-binary",
+      "category": "Converter"
+    },
+    {
+      "slug": "text-to-nato-alphabet",
+      "path": "/text-to-nato-alphabet",
+      "title": "Text to NATO alphabet",
+      "description": "Transform text into the NATO phonetic alphabet for oral transmission.",
+      "keywords": [
+        "string",
+        "nato",
+        "alphabet",
+        "phonetic",
+        "oral",
+        "transmission"
+      ],
+      "url": "https://it-tools.tech/text-to-nato-alphabet",
+      "category": "Converter"
+    },
+    {
+      "slug": "text-to-unicode",
+      "path": "/text-to-unicode",
+      "title": "Text to Unicode",
+      "description": "Parse and convert text to unicode and vice-versa",
+      "keywords": [
+        "text",
+        "to",
+        "unicode"
+      ],
+      "url": "https://it-tools.tech/text-to-unicode",
+      "category": "Converter"
+    },
+    {
+      "slug": "token-generator",
+      "path": "/token-generator",
+      "title": "Token generator",
+      "description": "Generate random string with the chars you want, uppercase or lowercase letters, numbers and/or symbols.",
+      "keywords": [
+        "token",
+        "random",
+        "string",
+        "alphanumeric",
+        "symbols",
+        "number",
+        "letters",
+        "lowercase",
+        "uppercase",
+        "password"
+      ],
+      "url": "https://it-tools.tech/token-generator",
+      "category": "Crypto"
+    },
+    {
+      "slug": "toml-to-json",
+      "path": "/toml-to-json",
+      "title": "TOML to JSON",
+      "description": "Parse and convert TOML to JSON.",
+      "keywords": [
+        "toml",
+        "json",
+        "convert",
+        "online",
+        "transform",
+        "parser"
+      ],
+      "url": "https://it-tools.tech/toml-to-json",
+      "category": "Converter"
+    },
+    {
+      "slug": "toml-to-yaml",
+      "path": "/toml-to-yaml",
+      "title": "TOML to YAML",
+      "description": "Parse and convert TOML to YAML.",
+      "keywords": [
+        "toml",
+        "yaml",
+        "convert",
+        "online",
+        "transform",
+        "parse"
+      ],
+      "url": "https://it-tools.tech/toml-to-yaml",
+      "category": "Converter"
+    },
+    {
+      "slug": "ulid-generator",
+      "path": "/ulid-generator",
+      "title": "ULID generator",
+      "description": "Generate random Universally Unique Lexicographically Sortable Identifier (ULID).",
+      "keywords": [
+        "ulid",
+        "generator",
+        "random",
+        "id",
+        "alphanumeric",
+        "identity",
+        "token",
+        "string",
+        "identifier",
+        "unique"
+      ],
+      "url": "https://it-tools.tech/ulid-generator",
+      "category": "Crypto"
+    },
+    {
+      "slug": "url-encoder",
+      "path": "/url-encoder",
+      "title": "url-encoder",
+      "description": "",
+      "keywords": [
+        "url",
+        "encode",
+        "decode",
+        "percent",
+        "%20",
+        "format"
+      ],
+      "url": "https://it-tools.tech/url-encoder",
+      "category": "Web"
+    },
+    {
+      "slug": "url-parser",
+      "path": "/url-parser",
+      "title": "URL parser",
+      "description": "Parse a URL into its separate constituent parts (protocol, origin, params, port, username-password, ...)",
+      "keywords": [
+        "url",
+        "parser",
+        "protocol",
+        "origin",
+        "params",
+        "port",
+        "username",
+        "password",
+        "href"
+      ],
+      "url": "https://it-tools.tech/url-parser",
+      "category": "Web"
+    },
+    {
+      "slug": "user-agent-parser",
+      "path": "/user-agent-parser",
+      "title": "User-agent parser",
+      "description": "Detect and parse Browser, Engine, OS, CPU, and Device type/model from an user-agent string.",
+      "keywords": [
+        "user",
+        "agent",
+        "parser",
+        "browser",
+        "engine",
+        "os",
+        "cpu",
+        "device",
+        "user-agent",
+        "client"
+      ],
+      "url": "https://it-tools.tech/user-agent-parser",
+      "category": "Web"
+    },
+    {
+      "slug": "uuid-generator",
+      "path": "/uuid-generator",
+      "title": "UUIDs generator",
+      "description": "A Universally Unique Identifier (UUID) is a 128-bit number used to identify information in computer systems. The number of possible UUIDs is 16^32, which is 2^128 or about 3.4x10^38 (which is a lot!).",
+      "keywords": [
+        "uuid",
+        "v4",
+        "random",
+        "id",
+        "alphanumeric",
+        "identity",
+        "token",
+        "string",
+        "identifier",
+        "unique",
+        "v1",
+        "v3",
+        "v5",
+        "nil"
+      ],
+      "url": "https://it-tools.tech/uuid-generator",
+      "category": "Crypto"
+    },
+    {
+      "slug": "wifi-qrcode-generator",
+      "path": "/wifi-qrcode-generator",
+      "title": "WiFi QR Code generator",
+      "description": "Generate and download QR codes for quick connections to WiFi networks.",
+      "keywords": [
+        "qr",
+        "code",
+        "generator",
+        "square",
+        "color",
+        "link",
+        "low",
+        "medium",
+        "quartile",
+        "high",
+        "transparent",
+        "wifi"
+      ],
+      "url": "https://it-tools.tech/wifi-qrcode-generator",
+      "category": "Images and videos"
+    },
+    {
+      "slug": "xml-formatter",
+      "path": "/xml-formatter",
+      "title": "XML formatter",
+      "description": "Prettify your XML string into a friendly, human-readable format.",
+      "keywords": [
+        "xml",
+        "prettify",
+        "format"
+      ],
+      "url": "https://it-tools.tech/xml-formatter",
+      "category": "Development"
+    },
+    {
+      "slug": "xml-to-json",
+      "path": "/xml-to-json",
+      "title": "XML to JSON",
+      "description": "Convert XML to JSON",
+      "keywords": [
+        "xml",
+        "json"
+      ],
+      "url": "https://it-tools.tech/xml-to-json",
+      "category": "Converter"
+    },
+    {
+      "slug": "yaml-prettify",
+      "path": "/yaml-prettify",
+      "title": "YAML prettify and format",
+      "description": "Prettify your YAML string into a friendly, human-readable format.",
+      "keywords": [
+        "yaml",
+        "viewer",
+        "prettify",
+        "format"
+      ],
+      "url": "https://it-tools.tech/yaml-prettify",
+      "category": "Development"
+    },
+    {
+      "slug": "yaml-to-json-converter",
+      "path": "/yaml-to-json-converter",
+      "title": "YAML to JSON converter",
+      "description": "Simply convert YAML to JSON with this online live converter.",
+      "keywords": [
+        "yaml",
+        "to",
+        "json"
+      ],
+      "url": "https://it-tools.tech/yaml-to-json-converter",
+      "category": "Converter"
+    },
+    {
+      "slug": "yaml-to-toml",
+      "path": "/yaml-to-toml",
+      "title": "YAML to TOML",
+      "description": "Parse and convert YAML to TOML.",
+      "keywords": [
+        "yaml",
+        "to",
+        "toml",
+        "convert",
+        "transform"
+      ],
+      "url": "https://it-tools.tech/yaml-to-toml",
+      "category": "Converter"
+    }
+  ]
+}
