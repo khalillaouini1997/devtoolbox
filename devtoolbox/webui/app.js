@@ -994,6 +994,13 @@ async function init(){
     $("license-activate").onclick = doActivate;
     $("license-modal").addEventListener("mousedown", (e)=>{ if (e.target.id === "license-modal") e.currentTarget.classList.add("hidden"); });
 
+    // relayout editors on window resize/maximize (WebKitGTK sometimes misses it)
+    let resizeTimer = null;
+    window.addEventListener("resize", ()=>{
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(layoutEditors, 120);
+    });
+
     // keyboard shortcuts
     window.addEventListener("keydown", (e)=>{
       const mod = e.ctrlKey || e.metaKey;

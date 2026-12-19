@@ -30,6 +30,12 @@ kbd{background:var(--panel2);border:1px solid var(--border);border-radius:4px;pa
   grid-template-rows:1fr 26px;
   grid-template-areas:"activity sidebar main" "status status status";
 }
+/* Prevent flex/grid blowout on window resize: without min-height:0 the
+   sidebar tree grows to full content height (5483px) instead of scrolling,
+   which made its scrollbar vanish off-screen when maximizing. */
+#app>*{min-height:0;min-width:0}
+#sidebar{min-height:0;min-width:0}
+#main{min-height:0;min-width:0}
 body.sidebar-hidden #app{grid-template-columns:52px 0 1fr}
 body.sidebar-hidden #sidebar{display:none}
 
@@ -55,7 +61,7 @@ body.sidebar-hidden #sidebar{display:none}
   background:var(--input-bg);color:var(--text);outline:none;
 }
 #search:focus{border-color:var(--accent)}
-#tool-tree{flex:1;overflow-y:auto;padding:2px 4px 10px}
+#tool-tree{flex:1;overflow-y:scroll;min-height:0;padding:2px 4px 10px}
 .cat{margin-top:4px}
 .cat>summary{
   cursor:pointer;padding:6px 8px;font-weight:600;font-size:12px;color:var(--text);
@@ -87,7 +93,7 @@ body.sidebar-hidden #sidebar{display:none}
 .tab.active{background:var(--tab-active);color:var(--text);border-color:var(--border)}
 .tab .close{border:none;background:transparent;color:inherit;cursor:pointer;border-radius:4px;padding:0 3px;font-size:13px}
 .tab .close:hover{background:var(--hover)}
-.view{flex:1;display:flex;flex-direction:column;padding:14px 18px;min-height:0;overflow-y:auto}
+.view{flex:1;display:flex;flex-direction:column;padding:14px 18px;min-height:0;min-width:0;overflow-y:auto}
 .view h1{font-size:26px;margin:8px 0 4px}
 .view h2{font-size:17px;margin:2px 0 10px}
 .welcome-grid{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
@@ -228,8 +234,8 @@ input[type="color"]{width:52px;height:32px;border:1px solid var(--border);border
 html{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
 *{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
 *::-webkit-scrollbar{width:11px;height:11px}
-*::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;border:3px solid var(--bg)}
-*::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+*::-webkit-scrollbar-thumb{background:var(--muted);border-radius:6px;border:3px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:hover{background:var(--text)}
 *::-webkit-scrollbar-track{background:transparent}
 *::-webkit-scrollbar-corner{background:transparent}
 .view{scroll-behavior:smooth}
