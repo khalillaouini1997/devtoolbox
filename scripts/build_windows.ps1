@@ -5,6 +5,7 @@ Set-Location (Join-Path $PSScriptRoot "..")
 python -m pip install --upgrade pyinstaller -r requirements.txt
 python -m PyInstaller --noconfirm --clean --windowed --onedir --name DevToolbox `
   --add-data "devtoolbox/webui;devtoolbox/webui" `
+  --add-data "devtoolbox/data;devtoolbox/data" `
   --collect-all lxml --collect-all webview `
   --hidden-import devtoolbox.webapp `
   webapp_entry.py

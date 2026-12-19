@@ -7,9 +7,12 @@ world clock, previews).
 """
 import base64
 import json
+import os
+import platform
 import queue
 import sys
 import threading
+import time
 import tkinter as tk
 import tkinter.font as tkfont
 from pathlib import Path
@@ -744,6 +747,139 @@ class PreviewTab(ttk.Frame):
         webbrowser.open("file://" + path)
 
 
+class StopwatchTab(ttk.Frame):
+    def __init__(self, parent, app, tool):
+        super().__init__(parent)
+        self._running = False
+        self._start = 0.0
+        self._elapsed = 0.0
+        ttk.Label(self, text="Chronometer", font=("TkDefaultFont", 13, "bold")).pack(anchor="w", padx=8, pady=6)
+        self.display = ttk.Label(self, text="00:00:00.000", font=("TkFixedFont", 30))
+        self.display.pack(padx=8, pady=10, anchor="w")
+        bar = ttk.Frame(self)
+        bar.pack(anchor="w", padx=8)
+        self.toggle_btn = ttk.Button(bar, text="Start", command=self._toggle)
+        self.toggle_btn.pack(side="left", padx=2)
+        ttk.Button(bar, text="Reset", command=self._reset).pack(side="left", padx=2)
+
+    @staticmethod
+    def _fmt(ms):
+        t = int(ms)
+        return f"{t // 3600000:02d}:{(t // 60000) % 60:02d}:{(t // 1000) % 60:02d}.{t % 1000:03d}"
+
+    def _current(self):
+        return self._elapsed + ((time.monotonic() - self._start) * 1000 if self._running else 0)
+
+    def _tick(self):
+        if not self.winfo_exists():
+            return
+        try:
+            self.display.configure(text=self._fmt(self._current()))
+            if self._running:
+                self.after(31, self._tick)
+        except tk.TclError:
+            return
+
+    def _toggle(self):
+        if self._running:
+            self._elapsed = self._current()
+            self._running = False
+            self.toggle_btn.configure(text="Start")
+        else:
+            self._start = time.monotonic()
+            self._running = True
+            self.toggle_btn.configure(text="Stop")
+            self._tick()
+
+    def _reset(self):
+        self._running = False
+        self._elapsed = 0.0
+        self.toggle_btn.configure(text="Start")
+        self.display.configure(text="00:00:00.000")
+
+
+class DeviceInfoTab(ttk.Frame):
+    def __init__(self, parent, app, tool):
+        super().__init__(parent)
+        ttk.Label(self, text="Device Information", font=("TkDefaultFont", 13, "bold")).pack(anchor="w", padx=8, pady=6)
+        rows = [
+            ("Screen size", f"{self.winfo_screenwidth()} × {self.winfo_screenheight()}"),
+            ("Color depth", f"{self.winfo_depth()}-bit"),
+            ("Window size", f"{self.winfo_width()} × {self.winfo_height()}"),
+            ("Platform", platform.platform()),
+            ("System", f"{platform.system()} {platform.release()}"),
+            ("Machine", platform.machine()),
+            ("Processor", platform.processor() or "-"),
+            ("Python", sys.version.split()[0]),
+            ("CPU cores", str(os.cpu_count() or "-")),
+        ]
+        out = tk.Text(self, font=app.editor_font, wrap="word")
+        out.pack(fill="both", expand=True, padx=8, pady=6)
+        out.insert("1.0", "\n".join(f"{k}: {v}" for k, v in rows) + "\n\n(Browser-specific fields are available in the web GUI.)\n")
+
+
+class KeycodeTab(ttk.Frame):
+    def __init__(self, parent, app, tool):
+        super().__init__(parent)
+        ttk.Label(self, text="Keycode Info — click the box, then press any key.",
+                  font=("TkDefaultFont", 12, "bold")).pack(anchor="w", padx=8, pady=6)
+        self.box = tk.Label(self, text="Press a key…", relief="solid", borderwidth=2)
+        self.box.pack(fill="x", padx=8, pady=4)
+        self.box.bind("<Button-1>", lambda e: self.box.focus_set())
+        self.box.bind("<KeyPress>", self._on_key)
+        self.out = tk.Text(self, font=app.editor_font, wrap="word")
+        self.out.pack(fill="both", expand=True, padx=8, pady=6)
+
+    def _on_key(self, event):
+        mods = []
+        if event.state & 0x1:
+            mods.append("Shift")
+        if event.state & 0x4:
+            mods.append("Control")
+        if event.state & 0x8:
+            mods.append("Alt")
+        if event.state & 0x40:
+            mods.append("Meta")
+        self.box.configure(text=event.keysym or "(key)")
+        self.out.delete("1.0", "end")
+        self.out.insert("1.0", f"Key: {event.keysym}\nKeycode: {event.keycode}\nChar: {event.char!r}\n"
+                               f"Modifiers: {' + '.join(mods) or '-'}\n")
+
+
+class PdfCheckTab(ttk.Frame):
+    def __init__(self, parent, app, tool):
+        super().__init__(parent)
+        ttk.Label(self, text="PDF Signature Checker", font=("TkDefaultFont", 13, "bold")).pack(anchor="w", padx=8, pady=6)
+        ttk.Button(self, text="Choose PDF…", command=self._choose).pack(anchor="w", padx=8, pady=2)
+        self.out = tk.Text(self, font=app.editor_font, wrap="word")
+        self.out.pack(fill="both", expand=True, padx=8, pady=6)
+
+    def _choose(self):
+        path = filedialog.askopenfilename(filetypes=[("PDF files", "*.pdf"), ("All files", "*.*")])
+        if not path:
+            return
+        try:
+            report = tools_mod.pdf_signature_report(Path(path).read_bytes())
+        except Exception as e:
+            report = f"Error: {e}\n"
+        self.out.delete("1.0", "end")
+        self.out.insert("1.0", report)
+
+
+class PlaceholderTab(ttk.Frame):
+    _MESSAGES = {
+        "camera": "Camera recording uses browser camera APIs (getUserMedia/MediaRecorder) and is available in the web GUI (./run_web.sh).",
+        "emoji": "The emoji picker is available in the web GUI (./run_web.sh).",
+        "wysiwyg": "The rich-text HTML editor is available in the web GUI (./run_web.sh). This Tkinter fallback is text-only.",
+    }
+
+    def __init__(self, parent, app, tool):
+        super().__init__(parent)
+        ttk.Label(self, text=tool.title, font=("TkDefaultFont", 13, "bold")).pack(anchor="w", padx=8, pady=6)
+        ttk.Label(self, text=self._MESSAGES.get(tool.kind, "Available in the web GUI."),
+                  wraplength=640, justify="left").pack(anchor="w", padx=8, pady=4)
+
+
 class App:
     def __init__(self, root):
         self.root = root
@@ -880,7 +1016,10 @@ class App:
             self.notebook.select(self.tabs[tool.id])
             return self.tabs[tool.id]
         builders = {"viewer": ViewerTab, "diff": DiffTab, "regex": RegexTab, "clock": ClockTab,
-                    "qrgen": QrGenTab, "qrread": QrReadTab, "rest": RestTab}
+                    "qrgen": QrGenTab, "qrread": QrReadTab, "rest": RestTab,
+                    "stopwatch": StopwatchTab, "deviceinfo": DeviceInfoTab,
+                    "keycode": KeycodeTab, "pdfcheck": PdfCheckTab,
+                    "camera": PlaceholderTab, "emoji": PlaceholderTab, "wysiwyg": PlaceholderTab}
         if tool.kind in builders:
             frame = builders[tool.kind](self.notebook, self, tool)
         elif tool.kind in ("preview_html", "preview_md"):

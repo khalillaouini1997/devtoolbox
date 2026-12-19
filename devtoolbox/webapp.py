@@ -216,6 +216,16 @@ class Api:
             except OSError:
                 pass
 
+    def pdf_check(self, pdf_base64):
+        try:
+            data = base64.b64decode(pdf_base64 or "")
+        except Exception as e:
+            return {"ok": False, "error": f"Invalid file data: {e}"}
+        try:
+            return {"ok": True, "output": tools_mod.pdf_signature_report(data)}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
     def rest_send(self, method, url, headers_text, body):
         headers = {}
         for ln in (headers_text or "").splitlines():

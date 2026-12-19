@@ -22,6 +22,9 @@ from devtoolbox import tools as T
 # options needed for tools whose defaults require a value
 OVERRIDES = {
     "encryption": {"password": "test123"},
+    "json-diff": {"other_json": '{"a": 2}'},
+    "eta-calculator": {"remaining": "100", "rate": "10"},
+    "percentage-calculator": {"x": "10", "y": "200"},
 }
 
 results = []  # (tool_id, status, detail)
@@ -105,6 +108,14 @@ for tool in TOOLS:
     elif tool.kind in ("preview_html", "preview_md"):
         html = tool.sample if tool.kind == "preview_html" else T.md_to_html(tool.sample or "")
         record(tool.id, "PASS" if "<" in html else "ERROR", "html produced")
+    elif tool.kind == "pdfcheck":
+        try:
+            out = T.pdf_signature_report(b"%PDF-1.4\n%%EOF")
+            record(tool.id, "PASS" if "No signatures" in out else "ERROR", "unsigned PDF report")
+        except Exception as e:
+            record(tool.id, "CRASH", str(e)[:120])
+    elif tool.kind in ("deviceinfo", "keycode", "camera", "emoji", "wysiwyg", "stopwatch"):
+        record(tool.id, "SKIP", "GUI panel (browser/Tk widgets; smoke-tested separately)")
     else:
         record(tool.id, "ERROR", f"unknown kind {tool.kind}")
 

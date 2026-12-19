@@ -15,3 +15,10 @@ tzdata==2026.6
 sqlglot==30.41.0
 tiktoken==0.14.0
 regex==2026.12.10
+mnemonic==0.21
+zxcvbn==4.5.0
+bcrypt==5.1.0
+pyfiglet==1.0.4
+phonenumbers==9.0.45
+python-stdnum==2.2
+ua-parser==1.0.2

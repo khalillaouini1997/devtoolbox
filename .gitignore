@@ -15,4 +15,7 @@ web_smoke.log
 smoke_eval.log
 gui_smoke.png
 research/it-tools-main.js
+research/oui.txt
+research/it-tools-logic-digest.json
+research/it-tools-routes-main.json
 .DS_Store

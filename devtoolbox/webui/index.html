@@ -195,6 +195,72 @@
         </div>
       </div>
     </section>
+    <section id="view-stopwatch" class="view hidden">
+      <h2>Chronometer</h2>
+      <div id="stopwatch-display" class="stopwatch-display mono">00:00:00.000</div>
+      <div class="action-bar">
+        <button id="sw-toggle" class="btn primary">Start</button>
+        <button id="sw-reset" class="btn">Reset</button>
+      </div>
+    </section>
+
+    <section id="view-deviceinfo" class="view hidden">
+      <h2>Device Information</h2>
+      <div id="deviceinfo-list"></div>
+    </section>
+
+    <section id="view-keycode" class="view hidden">
+      <h2>Keycode Info</h2>
+      <p class="muted">Click the box, then press any key.</p>
+      <div id="keycode-box" tabindex="0" class="keycode-box mono">Press a key…</div>
+      <div id="keycode-fields"></div>
+    </section>
+
+    <section id="view-camera" class="view hidden">
+      <h2>Camera Recorder</h2>
+      <video id="camera-video" autoplay playsinline muted class="camera-video"></video>
+      <div class="action-bar">
+        <button id="camera-start" class="btn primary">Start camera</button>
+        <button id="camera-record" class="btn" disabled>Record</button>
+        <button id="camera-stop" class="btn" disabled>Stop &amp; save</button>
+        <a id="camera-download" class="btn hidden" download="recording.webm">Download video</a>
+      </div>
+      <p id="camera-status" class="muted"></p>
+    </section>
+
+    <section id="view-emoji" class="view hidden">
+      <h2>Emoji Picker</h2>
+      <input id="emoji-search" class="text-input" placeholder="Search by hex code (e.g. 1F600)…">
+      <div id="emoji-grid" class="emoji-grid"></div>
+      <p class="muted small">Click an emoji to copy it. Subset dataset (Unicode symbol/emoji blocks).</p>
+    </section>
+
+    <section id="view-wysiwyg" class="view hidden">
+      <h2>HTML WYSIWYG Editor</h2>
+      <div class="action-bar wysiwyg-toolbar" id="wysiwyg-toolbar">
+        <button class="btn" data-cmd="bold"><b>B</b></button>
+        <button class="btn" data-cmd="italic"><i>I</i></button>
+        <button class="btn" data-cmd="underline"><u>U</u></button>
+        <button class="btn" data-cmd="strikeThrough"><s>S</s></button>
+        <button class="btn" data-cmd="formatBlock" data-arg="H1">H1</button>
+        <button class="btn" data-cmd="formatBlock" data-arg="H2">H2</button>
+        <button class="btn" data-cmd="insertUnorderedList">• List</button>
+        <button class="btn" data-cmd="insertOrderedList">1. List</button>
+        <button class="btn" data-cmd="createLink">Link</button>
+        <button class="btn ghost" data-cmd="removeFormat">Clear format</button>
+      </div>
+      <div id="wysiwyg-edit" contenteditable="true" class="wysiwyg-edit"><p>Type here…</p></div>
+      <div class="pane-label">HTML output</div>
+      <textarea id="wysiwyg-out" class="text-area mono" rows="6" readonly></textarea>
+    </section>
+
+    <section id="view-pdfcheck" class="view hidden">
+      <h2>PDF Signature Checker</h2>
+      <div id="pdf-drop" class="dropzone">Drop a PDF here or
+        <label class="btn">Browse…<input id="pdf-file" type="file" accept="application/pdf,.pdf" hidden></label>
+      </div>
+      <pre id="pdf-out" class="output-box grow"></pre>
+    </section>
   </main>
 
   <footer id="statusbar">

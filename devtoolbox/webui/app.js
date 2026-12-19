@@ -1,7 +1,7 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const CATS = ["Converters","Code Converters","Formatters","Minifiers","Validators","Viewers",
-              "Encoders/Decoders","Cryptography","Utilities","QR Code","REST Client","Previewers"];
+              "Encoders/Decoders","Cryptography","Utilities","Network","QR Code","REST Client","Previewers"];
 const ZONES = ["UTC","Africa/Tunis","Africa/Algiers","Africa/Cairo","Europe/Paris","Europe/London",
                "America/New_York","America/Chicago","America/Los_Angeles","Asia/Dubai","Asia/Kolkata",
                "Asia/Singapore","Asia/Tokyo","Australia/Sydney"];
@@ -211,6 +211,13 @@ function showToolView(tool, st){
   if (k === "qrgen") { showView("view-qrgen"); return; }
   if (k === "qrread") { showView("view-qrread"); return; }
   if (k === "rest") { showView("view-rest"); loadRest(); return; }
+  if (k === "stopwatch") { showView("view-stopwatch"); return; }
+  if (k === "deviceinfo") { showView("view-deviceinfo"); renderDeviceInfo(); return; }
+  if (k === "keycode") { showView("view-keycode"); return; }
+  if (k === "camera") { showView("view-camera"); return; }
+  if (k === "emoji") { showView("view-emoji"); renderEmojis(""); return; }
+  if (k === "wysiwyg") { showView("view-wysiwyg"); return; }
+  if (k === "pdfcheck") { showView("view-pdfcheck"); return; }
   if (k === "preview_html" || k === "preview_md") return showPreview(tool);
   return showText(tool, st);
 }
@@ -560,6 +567,145 @@ function toggleFavorite(){
   toast(favorites.has(tool.id) ? "Added to favorites" : "Removed from favorites");
 }
 
+/* ---------------- special panels: stopwatch/device/keycode/camera/emoji/wysiwyg/pdf ---------------- */
+let swRunning = false, swStartTs = 0, swElapsed = 0, swTimer = null;
+function swFormat(ms){
+  const p = (n, l) => String(n).padStart(l, "0");
+  const t = Math.floor(ms);
+  return `${p(Math.floor(t/3600000),2)}:${p(Math.floor(t/60000)%60,2)}:${p(Math.floor(t/1000)%60,2)}.${p(t%1000,3)}`;
+}
+function swTick(){
+  const el = $("stopwatch-display");
+  if (!el) return;
+  el.textContent = swFormat(swElapsed + (swRunning ? performance.now() - swStartTs : 0));
+}
+function swToggle(){
+  if (swRunning){
+    swElapsed += performance.now() - swStartTs;
+    swRunning = false;
+    if (swTimer) clearInterval(swTimer);
+    swTimer = null;
+    $("sw-toggle").textContent = "Start";
+  } else {
+    swStartTs = performance.now();
+    swRunning = true;
+    swTimer = setInterval(swTick, 31);
+    $("sw-toggle").textContent = "Stop";
+  }
+  swTick();
+}
+function swReset(){
+  swRunning = false; swElapsed = 0;
+  if (swTimer) clearInterval(swTimer);
+  swTimer = null;
+  const b = $("sw-toggle"); if (b) b.textContent = "Start";
+  swTick();
+}
+function renderDeviceInfo(){
+  const scr = window.screen, nav = navigator;
+  const rows = [
+    ["Screen size", `${scr.width} × ${scr.height}`],
+    ["Available screen size", `${scr.availWidth} × ${scr.availHeight}`],
+    ["Orientation angle", scr.orientation ? `${scr.orientation.angle}° (${scr.orientation.type})` : "-"],
+    ["Color depth", `${scr.colorDepth}-bit`],
+    ["Pixel ratio", window.devicePixelRatio],
+    ["Window size", `${window.innerWidth} × ${window.innerHeight}`],
+    ["Browser vendor", nav.vendor || "-"],
+    ["Platform", nav.platform || "-"],
+    ["User agent", nav.userAgent],
+    ["Language", nav.language || "-"],
+    ["Languages", (nav.languages || []).join(", ") || "-"],
+    ["CPU cores", nav.hardwareConcurrency != null ? nav.hardwareConcurrency : "-"],
+    ["Device memory", nav.deviceMemory ? nav.deviceMemory + " GB (approx.)" : "-"],
+    ["Touch points", nav.maxTouchPoints != null ? nav.maxTouchPoints : "-"],
+    ["Cookies enabled", nav.cookieEnabled ? "Yes" : "No"],
+    ["Online", nav.onLine ? "Yes" : "No"],
+  ];
+  $("deviceinfo-list").innerHTML = rows.map(([k,v]) =>
+    `<div class="clock-row"><span class="zone">${escapeHtml(k)}</span><span>${escapeHtml(String(v))}</span></div>`).join("");
+}
+function onKeydown(e){
+  e.preventDefault();
+  const mods = [e.ctrlKey && "Ctrl", e.shiftKey && "Shift", e.altKey && "Alt", e.metaKey && "Meta"].filter(Boolean).join(" + ");
+  const rows = [["Key", e.key], ["Key name", e.key], ["Keycode", e.keyCode || e.which],
+                ["Code", e.code], ["Location", e.location], ["Modifiers", mods || "-"]];
+  $("keycode-fields").innerHTML = rows.map(([k,v]) =>
+    `<div class="clock-row"><span class="zone">${escapeHtml(k)}</span><span class="mono">${escapeHtml(String(v))}</span></div>`).join("");
+  $("keycode-box").textContent = e.key === " " ? "(space)" : e.key;
+}
+let camStream = null, camRecorder = null, camChunks = [], camWired = false;
+function initCamera(){
+  if (camWired) return;
+  camWired = true;
+  const video = $("camera-video"), status = $("camera-status");
+  $("camera-start").onclick = async () => {
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({video: true, audio: false});
+      video.srcObject = camStream; video.controls = false;
+      $("camera-download").classList.add("hidden");
+      $("camera-record").disabled = false;
+      status.textContent = "Camera running.";
+    } catch (err) { status.textContent = "Camera error: " + err.message; }
+  };
+  $("camera-record").onclick = () => {
+    camChunks = [];
+    const mime = (window.MediaRecorder && MediaRecorder.isTypeSupported("video/webm")) ? "video/webm" : "";
+    camRecorder = new MediaRecorder(camStream, mime ? {mimeType: mime} : undefined);
+    camRecorder.ondataavailable = (e) => { if (e.data.size) camChunks.push(e.data); };
+    camRecorder.onstop = () => {
+      const blob = new Blob(camChunks, {type: (camRecorder && camRecorder.mimeType) || "video/webm"});
+      video.srcObject = null; video.src = URL.createObjectURL(blob); video.controls = true;
+      const dl = $("camera-download"); dl.href = URL.createObjectURL(blob); dl.classList.remove("hidden");
+      $("camera-record").disabled = false; $("camera-stop").disabled = true;
+      status.textContent = "Recording ready to download.";
+    };
+    camRecorder.start();
+    $("camera-record").disabled = true; $("camera-stop").disabled = false;
+    status.textContent = "Recording…";
+  };
+  $("camera-stop").onclick = () => { if (camRecorder && camRecorder.state !== "inactive") camRecorder.stop(); };
+}
+const EMOJI_RANGES = [[0x203C,0x203C],[0x2049,0x2049],[0x2122,0x2122],[0x2139,0x2139],[0x2194,0x21AA],
+  [0x231A,0x23FA],[0x24C2,0x24C2],[0x25AA,0x25AB],[0x25B6,0x25B6],[0x2600,0x27BF],[0x2934,0x2935],
+  [0x3030,0x3030],[0x303D,0x303D],[0x3297,0x3297],[0x3299,0x3299],[0x1F000,0x1F02F],[0x1F0CF,0x1F0CF],
+  [0x1F170,0x1F189],[0x1F191,0x1F19A],[0x1F201,0x1F251],[0x1F300,0x1F5FF],[0x1F600,0x1F64F],
+  [0x1F680,0x1F6FF],[0x1F900,0x1F9FF],[0x1FA70,0x1FAFF]];
+let _emojiCache = null;
+function emojiChars(){
+  if (!_emojiCache){
+    _emojiCache = [];
+    for (const [a,b] of EMOJI_RANGES) for (let cp = a; cp <= b; cp++){
+      try { _emojiCache.push(String.fromCodePoint(cp)); } catch(e){}
+    }
+  }
+  return _emojiCache;
+}
+function renderEmojis(q){
+  const grid = $("emoji-grid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  const query = (q || "").trim().toUpperCase().replace(/^U\+/, "");
+  let shown = 0;
+  for (const ch of emojiChars()){
+    const hex = ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+    if (query && !hex.includes(query)) continue;
+    const b = document.createElement("button");
+    b.className = "emoji-btn"; b.textContent = ch; b.title = "U+" + hex;
+    b.onclick = async () => { const ok = await copyText(ch); toast(ok ? `Copied ${ch}` : "Copy failed"); };
+    grid.appendChild(b);
+    if (++shown >= 300) break;
+  }
+  if (!shown) grid.textContent = "No emojis match.";
+}
+async function readPdfFile(file){
+  if (!file) return;
+  $("pdf-out").textContent = "Analyzing…";
+  const b64 = await fileToBase64(file);
+  const res = await api.pdf_check(b64);
+  $("pdf-out").textContent = res.ok ? res.output : "Error: " + res.error;
+  setStatus(res.ok ? "OK" : "Error: " + res.error, !res.ok);
+}
+
 /* ---------------- licensing ---------------- */
 async function refreshTools(){
   TOOLS = await api.list_tools();
@@ -757,6 +903,29 @@ async function init(){
       else if (e.key === "Escape"){ closePalette(); }
     });
     $("palette").addEventListener("mousedown", (e)=>{ if (e.target.id === "palette") closePalette(); });
+
+    // special panels wiring
+    $("sw-toggle").onclick = swToggle;
+    $("sw-reset").onclick = swReset;
+    $("emoji-search").addEventListener("input", (e)=>renderEmojis(e.target.value));
+    $("keycode-box").addEventListener("keydown", onKeydown);
+    initCamera();
+    document.querySelectorAll("#wysiwyg-toolbar button").forEach((btn)=>{
+      btn.addEventListener("click", ()=>{
+        const cmd = btn.dataset.cmd;
+        const arg = cmd === "createLink" ? prompt("URL:") : (btn.dataset.arg || null);
+        if (cmd === "createLink" && !arg) return;
+        document.execCommand(cmd, false, arg);
+        $("wysiwyg-out").value = $("wysiwyg-edit").innerHTML;
+        $("wysiwyg-edit").focus();
+      });
+    });
+    $("wysiwyg-edit").addEventListener("input", ()=>{ $("wysiwyg-out").value = $("wysiwyg-edit").innerHTML; });
+    $("pdf-file").addEventListener("change", (e)=>readPdfFile(e.target.files[0]));
+    const pdfDrop = $("pdf-drop");
+    pdfDrop.addEventListener("dragover", (e)=>{ e.preventDefault(); pdfDrop.classList.add("over"); });
+    pdfDrop.addEventListener("dragleave", ()=>pdfDrop.classList.remove("over"));
+    pdfDrop.addEventListener("drop", (e)=>{ e.preventDefault(); pdfDrop.classList.remove("over"); readPdfFile(e.dataTransfer.files[0]); });
 
     // licensing dialog
     $("btn-license").onclick = openLicense;
